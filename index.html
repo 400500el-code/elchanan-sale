@@ -150,41 +150,23 @@ label{display:block;font-size:13px;color:#514b40;margin:12px 0 6px}input{width:1
   <button class="primary" onclick="saveBatchEdit()">שמירת כל השינויים</button>
   </div>
 </section>
-<div id="editLineModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><div class="navback"><h2>הוספת מוצר לקנייה</h2><button class="secondary" onclick="closeEditLineModal()">סגירה</button></div><label>בחירת מוצר קיים</label><select id="editLineProduct" onchange="fillEditLineProduct()"><option value="__new">＋ מוצר חדש</option></select><label>שם המוצר</label><input id="editLineName" placeholder="שם מוצר חדש"><div class="row"><div><label>כמות</label><input id="editLineQty" type="number" min="1" step="1" value="1"></div><div><label>מחיר קנייה ליחידה (₪)</label><input id="editLineCost" type="number" min="0" step="0.01"></div><div><label>מחיר מכירה ליחידה (₪)</label><input id="editLineSell" type="number" min="0" step="0.01"></div></div><button class="primary" style="width:100%;margin-top:14px" onclick="commitEditLine()">הוספה לקנייה</button></div></div>
+<div id="editLineModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><div class="navback"><h2>הוספת מוצר לקנייה</h2><button class="secondary" onclick="closeEditLineModal()">סגירה</button></div><label>בחירת מוצר קיים</label><div id="editLinePicker" class="product-visual-picker"></div><select id="editLineProduct" onchange="fillEditLineProduct()"><option value="__new">＋ מוצר חדש</option></select><label>שם המוצר</label><input id="editLineName" placeholder="שם מוצר חדש"><div class="row"><div><label>כמות</label><input id="editLineQty" type="number" min="1" step="1" value="1"></div><div><label>מחיר קנייה ליחידה (₪)</label><input id="editLineCost" type="number" min="0" step="0.01"></div><div><label>מחיר מכירה ליחידה (₪)</label><input id="editLineSell" type="number" min="0" step="0.01"></div></div><button class="primary" style="width:100%;margin-top:14px" onclick="commitEditLine()">הוספה לקנייה</button></div></div>
 <section id="summary" class="hidden">
   <div class="navback"><h1>סיכום העסק</h1><button class="secondary" type="button" onclick="return window.goBack(event)" aria-label="חזרה למסך הקודם">← חזרה למסך הקודם</button></div>
-  <p class="sub">ארבעה נתונים חשובים. לחץ על כל אחד כדי לראות פירוט.</p>
-    <div class="cards">
-    <button class="metric" type="button" onclick="openFinanceDetail('revenue')"><small>הכנסות ממכירות בפועל</small><b id="sRevenue">₪0</b><span class="hint">לצפייה בפירוט ←</span></button>
-    <button class="metric" type="button" onclick="openFinanceDetail('expenses')"><small>הוצאות נוספות</small><b id="sExpenses">₪0</b><span class="hint">לצפייה בפירוט ←</span></button>
-    <button class="metric" type="button" onclick="openFinanceDetail('cost')"><small>עלות המוצרים שנמכרו</small><b id="sCostSold">₪0</b><span class="hint">לצפייה בפירוט ←</span></button>
-    <button class="metric" type="button" onclick="openFinanceDetail('net')"><small>רווח נקי לאחר ההוצאות</small><b id="sNet">₪0</b><span class="hint">לצפייה בפירוט ←</span></button>
+  <p class="sub">כאן רואים בקלות כמה כסף יש לך. לחץ על קובייה כדי לראות מאיפה המספר בא.</p>
+  <div class="cards">
+    <button class="metric cash-main" type="button" onclick="openCashDetail()"><small>💵 בקופה צריך להיות</small><b id="sCashNow">₪0</b><span class="hint" id="sCashHint">הכסף שנכנס ממכירות פחות מה שהוצאתי מהקופה</span></button>
+    <button class="metric" type="button" onclick="openCashOutPanel()"><small>💸 הוצאתי מהקופה</small><b id="sCashOutTotal">₪0</b><span class="hint">לחץ כדי לרשום הוצאה ולראות את הרשימה</span></button>
+    <button class="metric" type="button" onclick="openFinanceDetail('revenue')"><small>כמה כסף נכנס ממכירות</small><b id="sRevenue">₪0</b><span class="hint">לצפייה בפירוט ←</span></button>
+    <button class="metric" type="button" onclick="openFinanceDetail('cost')"><small>כמה עלו לי המוצרים שנמכרו</small><b id="sCostSold">₪0</b><span class="hint">לצפייה בפירוט ←</span></button>
+    <button class="metric" type="button" onclick="openFinanceDetail('expenses')"><small>כמה הוצאתי על העסק</small><b id="sExpenses">₪0</b><span class="hint">לצפייה בפירוט ←</span></button>
+    <button class="metric" type="button" onclick="openFinanceDetail('net')"><small>כמה הרווחתי</small><b id="sNet">₪0</b><span class="hint">אחרי הוצאות ומה שלקחתי לעצמי ←</span></button>
+    <div class="metric"><small>כמה מלאי נשאר לי (במחיר שקניתי)</small><b id="invStockCostSummary">₪0</b></div>
+    <div class="metric"><small>כמה אקבל אם אמכור את כל המלאי</small><b id="homeAllFutureRevenue">₪0</b></div>
   </div>
-  <div class="section" id="cashPositionSection">
-    <h2>כמה כסף צריך להיות לי עכשיו בפועל?</h2>
-    <div class="metric" style="width:100%;margin-top:10px">
-      <small>יתרת המזומן המשוערת אחרי הכנסות והוצאות</small>
-      <b id="cashPositionNow">₪0</b>
-      <span class="hint">הכנסות ממכירות בפועל פחות קניות מלאי, הוצאות נוספות ולקיחות אישיות</span>
-    </div>
-    <div id="cashPositionBreakdown" class="itemdetails" style="margin-top:10px"></div>
-  </div>
-  <div class="section">
-    <h2>תמונת מצב כספית</h2>
-    <p class="hint">קניות מלאי מוצגות כהשקעה במלאי ולא מנוכות שוב כהוצאה. לקיחות אישיות והוצאות תפעוליות מוצגות בנפרד.</p>
-    <div class="cards">
-      <div class="metric"><small>סך עלות קניות המלאי</small><b id="homeAllCost">₪0</b></div>
-      <div class="metric"><small>כסף שאמור להיכנס ממכירות שבוצעו</small><b id="homeAllActualRevenue">₪0</b></div>
-      <div class="metric"><small>רווח גולמי ממומש</small><b id="homeAllGross">₪0</b></div>
-      <div class="metric"><small>עלות לקיחות אישיות</small><b id="sPersonal">₪0</b></div>
-      <div class="metric"><small>עלות המלאי שנותר</small><b id="invStockCostSummary">₪0</b></div>
-      <div class="metric"><small>הכנסה צפויה מהמלאי שנותר</small><b id="homeAllFutureRevenue">₪0</b></div>
-      <div class="metric"><small>רווח צפוי מהמלאי שנותר</small><b id="homeAllFutureProfit">₪0</b></div>
-      <div class="metric"><small>רווח נקי לאחר הוצאות ולקיחות</small><b id="homeAllNet">₪0</b></div>
-    </div>
-  </div>
-  <div class="section"><p class="hint">חשבוניות הקניות וההוצאות הנוספות נמצאות בכרטיסים הגדולים שמעל סיכום הנתונים.</p><div id="purchaseHistory" class="hidden"></div></div>
   <div class="hidden" aria-hidden="true">
+    <span id="cashPositionNow"></span><div id="cashPositionBreakdown"></div><div id="purchaseHistory"></div>
+    <span id="homeAllCost"></span><span id="homeAllActualRevenue"></span><span id="homeAllGross"></span><span id="sPersonal"></span><span id="homeAllFutureProfit"></span><span id="homeAllNet"></span>
     <span id="sInvest"></span><span id="sCashExpected"></span><span id="sProfit"></span><span id="sRealized"></span><span id="sCount"></span><span id="sTodaySpent"></span><span id="sTodayProfit"></span><span id="sTodayUnits"></span>
     <span id="sAllCost"></span><span id="sAllActualRevenue"></span><span id="sAllFutureRevenue"></span><span id="sAllRevenue"></span><span id="sAllGross"></span><span id="sAllNet"></span>
   </div>
@@ -277,7 +259,7 @@ label{display:block;font-size:13px;color:#514b40;margin:12px 0 6px}input{width:1
   <div class="section"><label>בחירת מבצע</label><select id="bundleSaleSelect" onchange="updateBundleSalePreview()"><option value="">בחר מבצע</option></select><div id="bundleSaleProducts" class="product-visual-picker"></div><label>כמה חבילות נמכרו?</label><input id="bundleSaleQty" type="number" min="1" step="1" value="1" oninput="updateBundleSalePreview()"><div id="bundleSalePreview" class="calc">בחר מבצע כדי לראות את ההכנסה והרווח.</div><button class="primary" type="button" onclick="recordBundleSale()">אישור מכירה ועדכון כל המוצרים במלאי</button></div>
   <div class="section"><h2>מבצעים קיימים והיסטוריה</h2><div id="bundleHistory"></div></div>
 </section>
-<section id="friends" class="hidden"><div class="navback"><h1>הנחות לחברים</h1><button class="secondary" type="button" onclick="return window.goBack(event)" aria-label="חזרה למסך הקודם">← חזרה למסך הקודם</button></div><div class="cards"><div class="metric"><small>כסף שהתקבל בפועל</small><b id="friendRevenue">₪0</b></div><div class="metric"><small>סך ההנחות שניתנו</small><b id="friendSavings">₪0</b></div><div class="metric"><small>רווח בפועל מהעסקאות</small><b id="friendProfit">₪0</b></div></div><div class="grid"><button class="action" onclick="showFriendNew()"><span class="ico">➕</span><strong>הנחה חדשה</strong><small>רישום מכירה לחבר</small></button><button class="action" onclick="showFriendHistory()"><span class="ico">📋</span><strong>הנחות קיימות</strong><small>היסטוריית עסקאות ופרטים</small></button></div><div id="friendNewPanel" class="section hidden"><h2>רישום הנחה חדשה</h2><label>שם החבר (לא חובה)</label><input id="friendName" placeholder="שם החבר"><label>בחירת מוצר</label><select id="friendProduct" onchange="updateFriendPreview()"></select><div id="friendProductImage" class="hint"></div><label>כמות יחידות</label><input id="friendQty" type="number" min="1" step="1" value="1" oninput="updateFriendPreview()"><label>כמה החבר משלם בפועל על כל העסקה? (₪)</label><input id="friendPaid" type="number" min="0" step="0.01" placeholder="המחיר שסיכמתם" oninput="updateFriendPreview()"><div id="friendPreview" class="calc">בחר מוצר והזן מחיר כדי לראות את ההנחה והרווח.</div><button class="primary" onclick="recordFriendDiscount()">שמירת העסקה ועדכון המלאי</button></div><div id="friendHistoryPanel" class="section hidden"><h2>היסטוריית הנחות</h2><div id="friendHistoryList"></div></div></section>
+<section id="friends" class="hidden"><div class="navback"><h1>הנחות לחברים</h1><button class="secondary" type="button" onclick="return window.goBack(event)" aria-label="חזרה למסך הקודם">← חזרה למסך הקודם</button></div><div class="cards"><div class="metric"><small>כסף שהתקבל בפועל</small><b id="friendRevenue">₪0</b></div><div class="metric"><small>סך ההנחות שניתנו</small><b id="friendSavings">₪0</b></div><div class="metric"><small>רווח בפועל מהעסקאות</small><b id="friendProfit">₪0</b></div></div><div class="grid"><button class="action" onclick="showFriendNew()"><span class="ico">➕</span><strong>הנחה חדשה</strong><small>רישום מכירה לחבר</small></button><button class="action" onclick="showFriendHistory()"><span class="ico">📋</span><strong>הנחות קיימות</strong><small>היסטוריית עסקאות ופרטים</small></button></div><div id="friendNewPanel" class="section hidden"><h2>רישום הנחה חדשה</h2><label>שם החבר (לא חובה)</label><input id="friendName" placeholder="שם החבר"><label>בחירת מוצר</label><div id="friendVisualPicker" class="product-visual-picker"></div><select id="friendProduct" onchange="updateFriendPreview()"></select><div id="friendProductImage" class="hint"></div><label>כמות יחידות</label><input id="friendQty" type="number" min="1" step="1" value="1" oninput="updateFriendPreview()"><label>כמה החבר משלם בפועל על כל העסקה? (₪)</label><input id="friendPaid" type="number" min="0" step="0.01" placeholder="המחיר שסיכמתם" oninput="updateFriendPreview()"><div id="friendPreview" class="calc">בחר מוצר והזן מחיר כדי לראות את ההנחה והרווח.</div><button class="primary" onclick="recordFriendDiscount()">שמירת העסקה ועדכון המלאי</button></div><div id="friendHistoryPanel" class="section hidden"><h2>היסטוריית הנחות</h2><div id="friendHistoryList"></div></div></section>
 <div id="personalModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><div class="navback"><h2>המוצרים שלקחתי</h2><button class="secondary" onclick="closePersonalPanel()">סגירה</button></div><div id="personalPanelList"></div><div id="personalList" class="hidden"></div></div></div>
 <div id="productModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><div class="navback"><h2 id="modalName">פרטי מוצר</h2><button class="secondary" onclick="closeProduct()">סגירה</button><button class="secondary" onclick="closeProduct();show('home')">מסך הבית</button></div><div id="modalDetails"></div></div></div>
 <div id="photoEditorModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><div class="navback"><h2>עריכת תמונת המוצר</h2><button class="secondary" onclick="closePhotoEditor()">ביטול</button></div><p class="hint">אפשר להגדיל או להקטין את התמונה, להזיז אותה ולסובב לפני השמירה.</p><div style="display:flex;justify-content:center;background:#f4efe5;border-radius:14px;padding:10px"><canvas id="photoEditorCanvas" width="480" height="480" style="width:min(100%,320px);aspect-ratio:1;object-fit:contain;border-radius:10px;background:white"></canvas></div><label>הגדלה / הקטנה</label><input id="photoZoom" type="range" min="0.5" max="3" step="0.05" value="1" oninput="updatePhotoEditorPreview()"><div class="row"><div style="flex:1"><label>הזזה לצדדים</label><input id="photoX" type="range" min="-240" max="240" step="2" value="0" oninput="updatePhotoEditorPreview()"></div><div style="flex:1"><label>הזזה למעלה ולמטה</label><input id="photoY" type="range" min="-240" max="240" step="2" value="0" oninput="updatePhotoEditorPreview()"></div></div><label>סיבוב</label><input id="photoRotate" type="range" min="-180" max="180" step="1" value="0" oninput="updatePhotoEditorPreview()"><button class="secondary" type="button" onclick="resetPhotoEditor()">איפוס עריכה</button><button class="primary" type="button" onclick="applyPhotoEdit()">שמירת התמונה הערוכה</button></div></div>
@@ -299,10 +281,10 @@ let editingLines=[];
 let productFilter="all";
 let selectedPurchaseProductName=null;
 const money=n=>'₪'+(Number(n)||0).toLocaleString('he-IL',{minimumFractionDigits:0,maximumFractionDigits:2});
-function save(){const keys=['els_products','els_expenses','els_purchases','els_stockcounts','els_frienddiscounts','els_bundlepromos','els_bundle_sales'];const previous={};for(const k of keys)previous[k]=localStorage.getItem(k);try{localStorage.setItem('els_products',JSON.stringify(products));localStorage.setItem('els_expenses',JSON.stringify(expenses));localStorage.setItem('els_purchases',JSON.stringify(purchases));localStorage.setItem('els_stockcounts',JSON.stringify(stockCounts));refresh()}catch(err){for(const k of keys){try{if(previous[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,previous[k]);}catch(rollbackError){}}alert('לא הצלחתי לשמור את הנתונים במכשיר. ייתכן שאחסון הדפדפן מלא. השמירה נכשלה; אל תסגור את האתר. נסה ליצור גיבוי ולפנות מקום לפני הוספת תמונות נוספות.');throw err}}
+function save(){const keys=['els_products','els_expenses','els_purchases','els_stockcounts','els_frienddiscounts','els_bundlepromos','els_bundle_sales','els_cashout'];const previous={};for(const k of keys)previous[k]=localStorage.getItem(k);try{localStorage.setItem('els_products',JSON.stringify(products));localStorage.setItem('els_expenses',JSON.stringify(expenses));localStorage.setItem('els_purchases',JSON.stringify(purchases));localStorage.setItem('els_stockcounts',JSON.stringify(stockCounts));refresh()}catch(err){for(const k of keys){try{if(previous[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,previous[k]);}catch(rollbackError){}}alert('לא הצלחתי לשמור את הנתונים במכשיר. ייתכן שאחסון הדפדפן מלא. השמירה נכשלה; אל תסגור את האתר. נסה ליצור גיבוי ולפנות מקום לפני הוספת תמונות נוספות.');throw err}}
 function exportDataBackup(){
   try{
-    const keys=['els_products','els_expenses','els_purchases','els_stockcounts','els_frienddiscounts','els_bundlepromos','els_bundle_sales'];
+    const keys=['els_products','els_expenses','els_purchases','els_stockcounts','els_frienddiscounts','els_bundlepromos','els_bundle_sales','els_cashout'];
     const data={app:'ELCHANAN SALE',backupVersion:1,createdAt:new Date().toISOString(),data:{}};
     for(const key of keys){
       const raw=localStorage.getItem(key);
@@ -340,8 +322,8 @@ function restoreDataBackup(input){
  const reader=new FileReader();reader.onload=()=>{try{
   const backup=JSON.parse(reader.result);
   if(backup.app!=='ELCHANAN SALE'||!backup.data)throw new Error('זה אינו קובץ גיבוי תקין של ELCHANAN SALE');
-  const keys=['els_products','els_expenses','els_purchases','els_stockcounts','els_frienddiscounts','els_bundlepromos','els_bundle_sales'];
-  for(const k of keys){if((k==='els_frienddiscounts'||k==='els_bundlepromos'||k==='els_bundle_sales')&&backup.data[k]===undefined)backup.data[k]=[];if(!Array.isArray(backup.data[k]))throw new Error('חסר מידע תקין בקובץ: '+k);}
+  const keys=['els_products','els_expenses','els_purchases','els_stockcounts','els_frienddiscounts','els_bundlepromos','els_bundle_sales','els_cashout'];
+  for(const k of keys){if((k==='els_frienddiscounts'||k==='els_bundlepromos'||k==='els_bundle_sales'||k==='els_cashout')&&backup.data[k]===undefined)backup.data[k]=[];if(!Array.isArray(backup.data[k]))throw new Error('חסר מידע תקין בקובץ: '+k);}
   if(!confirm(`לשחזר גיבוי מתאריך ${backup.createdAt||'לא ידוע'}? הפעולה תחליף את הנתונים הנוכחיים במכשיר הזה.`))return;
   const previous={};for(const k of keys)previous[k]=localStorage.getItem(k);try{for(const k of keys)localStorage.setItem(k,JSON.stringify(backup.data[k]));}catch(writeError){for(const k of keys){try{if(previous[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,previous[k]);}catch(rollbackError){}}throw writeError;}
   products=backup.data.els_products;expenses=backup.data.els_expenses;purchases=backup.data.els_purchases;stockCounts=backup.data.els_stockcounts;window.bundlePromos=backup.data.els_bundlepromos||[];window.bundleSales=backup.data.els_bundle_sales||[];
@@ -375,22 +357,22 @@ function openFinanceDetail(type){
  const n=numbers();let title='',html='';
  const rows=(arr)=>arr.length?arr.join(''):'<div class="empty">אין עדיין נתונים להצגה.</div>';
  if(type==='revenue'){
-  title='פירוט הכנסות ממכירות';
-  html=rows(products.filter(p=>(Number(p.sold)||0)>0).map(p=>`<div class="item"><b>${esc(p.name)}</b><div class="itemdetails">${p.sold} יחידות × ${money(p.sell)} = <b>${money(p.soldRevenue!==undefined?p.soldRevenue:p.sold*p.sell)}</b></div></div>`));
+  title='כמה כסף נכנס ממכירות';
+  html=rows(products.filter(p=>(Number(p.sold)||0)>0).map(p=>`<div class="item">${pPhoto(p,40)}<b>${esc(p.name)}</b><div class="itemdetails">${p.sold} יחידות × ${money(p.sell)} = <b>${money(p.soldRevenue!==undefined?p.soldRevenue:p.sold*p.sell)}</b></div></div>`));
   html+=`<div class="calc">סך הכנסות ממכירות: <b>${money(n.revenue)}</b></div>`;
  }else if(type==='expenses'){
-  title='פירוט הוצאות נוספות';
+  title='כמה הוצאתי על העסק';
   const list=expenses.filter(e=>e.category!=='purchase'&&e.category!=='personal');
   html=rows(list.map(e=>`<div class="item">${esc(e.name)} · ${formatDate(e.date)} · <b>${money(e.amount)}</b></div>`));
   html+=`<div class="calc">סך הוצאות נוספות: <b>${money(n.ex)}</b></div>`;
  }else if(type==='cost'){
-  title='עלות המוצרים שנמכרו';
-  html=rows(products.filter(p=>(Number(p.sold)||0)>0).map(p=>`<div class="item"><b>${esc(p.name)}</b><div class="itemdetails">עלות היסטורית של היחידות שנמכרו: <b>${money(Math.max(0,(p.soldRevenue!==undefined?Number(p.soldRevenue):Number(p.sell)*Number(p.sold))-Number(p.realized||0)))}</b></div></div>`));
+  title='כמה עלו לי המוצרים שנמכרו';
+  html=rows(products.filter(p=>(Number(p.sold)||0)>0).map(p=>`<div class="item">${pPhoto(p,40)}<b>${esc(p.name)}</b><div class="itemdetails">עלות היסטורית של היחידות שנמכרו: <b>${money(Math.max(0,(p.soldRevenue!==undefined?Number(p.soldRevenue):Number(p.sell)*Number(p.sold))-Number(p.realized||0)))}</b></div></div>`));
   html+=`<div class="calc">סך עלות המוצרים שנמכרו: <b>${money(n.costSold)}</b></div>`;
  }else{
-  title='חישוב הרווח הנקי';
-  html=products.filter(p=>(Number(p.sold)||0)>0).map(p=>`<div class="item">${esc(p.name)}: הכנסה ${money(p.soldRevenue!==undefined?p.soldRevenue:p.sold*p.sell)} פחות עלות ${money(Math.max(0,(p.soldRevenue!==undefined?Number(p.soldRevenue):Number(p.sell)*Number(p.sold))-Number(p.realized||0)))}</div>`).join('');
-  html+=`<div class="item">פחות הוצאות נוספות: <b>${money(n.ex)}</b></div><div class="item">פחות עלות לקיחות אישיות: <b>${money(n.personal)}</b></div><div class="calc">הכנסות ${money(n.revenue)} − עלות מוצרים שנמכרו ${money(n.costSold)} − הוצאות נוספות ${money(n.ex)} − לקיחות אישיות ${money(n.personal)}<hr><b>רווח נקי: ${money(n.net)}</b></div><p class="hint">קניות מלאי אינן מופחתות שוב, כדי למנוע ספירה כפולה.</p>`;
+  title='איך חישבתי כמה הרווחתי';
+  html=products.filter(p=>(Number(p.sold)||0)>0).map(p=>`<div class="item">${pPhoto(p,36)}${esc(p.name)}: הכנסה ${money(p.soldRevenue!==undefined?p.soldRevenue:p.sold*p.sell)} פחות עלות ${money(Math.max(0,(p.soldRevenue!==undefined?Number(p.soldRevenue):Number(p.sell)*Number(p.sold))-Number(p.realized||0)))}</div>`).join('');
+  html+=`<div class="item">פחות הוצאות נוספות: <b>${money(n.ex)}</b></div><div class="item">פחות עלות לקיחות אישיות: <b>${money(n.personal)}</b></div><div class="calc">הכנסות ${money(n.revenue)} − עלות מוצרים שנמכרו ${money(n.costSold)} − הוצאות נוספות ${money(n.ex)} − לקיחות אישיות ${money(n.personal)}<hr><b>כמה הרווחתי: ${money(n.net)}</b></div><p class="hint">קניות מלאי אינן מופחתות שוב, כדי למנוע ספירה כפולה.</p>`;
  }
  $('financeDetailTitle').textContent=title;$('financeDetailBody').innerHTML=html;$('financeDetailModal').classList.remove('hidden');
 }
@@ -421,7 +403,7 @@ function refresh(){
  const prodQ=($('productSearch')?.value||'').trim().toLowerCase(); const visibleProd=products.map((p,i)=>({p,i})).filter(x=>!x.p.archived&&x.p.name.toLowerCase().includes(prodQ)&&(productFilter==='all'||(productFilter==='new'?!!x.p.createdAt:!x.p.createdAt)));
  $('productList').innerHTML=visibleProd.length?visibleProd.map(({p,i})=>`<div class="item"><div class="itemtop">${p.photo?`<img src="${p.photo}" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:10px">`:'<span class="pill">ללא תמונה</span>'}<button class="itemname" style="background:none;padding:0" onclick="openProduct(${i})">${esc(p.name)}</button><span class="pill">${money(p.sell)} ליחידה</span><button class="secondary" onclick="openProduct(${i})">עריכת תמונה</button><button class="del" onclick="delProduct(${i})">מחיקת מוצר</button></div><div class="itemdetails">קנייה: ${money(p.cost)} ליחידה · במלאי: ${p.qty}<br>נמכרו: ${p.sold||0} · נלקחו אישית: ${p.taken||0}<br>רווח צפוי על המלאי שנותר: ${money(p.promoEnabled&&Number(p.promoQty)>0?(Math.floor(p.qty/p.promoQty)*p.promoPrice+(p.qty%p.promoQty)*p.sell)-p.cost*p.qty:(p.sell-p.cost)*p.qty)}<br>רווח ממומש: ${money(p.realized||0)}</div></div>`).join(''):'<div class="empty">עדיין לא הוספת מוצרים.</div>';
  $('takeProduct').innerHTML=products.map((p,i)=>({p,i})).filter(x=>!x.p.archived).map(({p,i})=>`<option value="${i}">${esc(p.name)} — במלאי ${p.qty}</option>`).join('');
- $('priceList').innerHTML=products.some(p=>!p.archived)?products.filter(p=>!p.archived).slice().sort((a,b)=>a.name.localeCompare(b.name,'he')).map(p=>`<div class="item"><div class="itemtop"><b>${esc(p.name)}</b><span class="pill">במלאי: ${p.qty}</span></div><div class="row"><div class="metric"><small>מחיר קנייה ליחידה</small><b>${money(p.cost)}</b></div><div class="metric"><small>מחיר מכירה ליחידה</small><b>${money(p.sell)}</b></div></div><div class="itemdetails">רווח ליחידה: <b>${money((p.sell||0)-(p.cost||0))}</b></div></div>`).join(''):'<div class="empty">עדיין אין מוצרים במחירון. הוסף מלאי כדי שהמחירים יופיעו כאן.</div>';
+ $('priceList').innerHTML=products.some(p=>!p.archived)?products.filter(p=>!p.archived).slice().sort((a,b)=>a.name.localeCompare(b.name,'he')).map(p=>`<div class="item"><div class="itemtop">${pPhoto(p,54)}<b>${esc(p.name)}</b><span class="pill">במלאי: ${p.qty}</span></div><div class="row"><div class="metric"><small>מחיר קנייה ליחידה</small><b>${money(p.cost)}</b></div><div class="metric"><small>מחיר מכירה ליחידה</small><b>${money(p.sell)}</b></div></div><div class="itemdetails">רווח ליחידה: <b>${money((p.sell||0)-(p.cost||0))}</b></div></div>`).join(''):'<div class="empty">עדיין אין מוצרים במחירון. הוסף מלאי כדי שהמחירים יופיעו כאן.</div>';
  const personalRows=expenses.map((e,i)=>({e,i})).filter(x=>x.e.category==='personal');
  const personalGroups=new Map();personalRows.forEach(x=>{const key=(x.e.product||x.e.name||'').trim().toLowerCase();if(!personalGroups.has(key))personalGroups.set(key,[]);personalGroups.get(key).push(x)});
  $('personalList').innerHTML=personalRows.length?[...personalGroups.values()].map(group=>{const first=group[0].e,total=group.reduce((a,x)=>a+(Number(x.e.qty)||1),0);return `<div class="item"><div class="itemtop"><b>${esc(first.product||first.name)}</b><span class="pill">נלקחו ${total} יח׳</span></div><div class="itemdetails">${group.length} רישומים · סך עלות: ${money(group.reduce((a,x)=>a+(Number(x.e.amount)||0),0))}</div>${group.map(x=>`<div class="itemdetails">${formatDate(x.e.date)} · ${x.e.qty||1} יח׳ · ${money(x.e.amount)} <button class="del" onclick="removePersonalTake(${x.i})">ביטול לקיחה</button></div>`).join('')}</div>`}).join(''):'<div class="empty">עדיין לא לקחת מוצרים לעצמך.</div>';
@@ -453,7 +435,7 @@ function editPurchase(i){
 function renderEditBatch(){
  const el=$('editBatchLines');if(!el)return;
  el.innerHTML=editingLines.map((l,i)=>`<div class="edit-line">
- <div class="itemtop"><b>${esc(l.name)}</b><button class="del" onclick="removeEditLine(${i})">מחיקת מוצר</button></div>
+ <div class="itemtop">${pPhotoByName(l.name,44)}<b>${esc(l.name)}</b><button class="del" onclick="removeEditLine(${i})">מחיקת מוצר</button></div>
  <label>שם המוצר</label><input id="eb_name_${i}" value="${esc(l.name)}">
  <div class="row"><div><label>כמות שנקנתה</label><input id="eb_qty_${i}" type="number" min="1" step="1" value="${Number(l.qty)||1}"></div><div><label>מחיר קנייה ליחידה (₪)</label><input id="eb_cost_${i}" type="number" min="0" step="0.01" value="${Number(l.cost)||0}"></div></div>
  <label>מחיר מכירה ליחידה (₪)</label><input id="eb_sell_${i}" type="number" min="0" step="0.01" value="${Number(l.sell??(Number(l.cost)+3))}">
@@ -524,12 +506,12 @@ function delPurchase(i){
  }
  save();
 }
-function updateStockCountRevenueSummary(){const el=$('stockCountRevenueSummary');if(!el)return;const lines=[];let total=0;products.forEach((p,i)=>{if(p.archived)return;const input=$('count_'+i);if(!input)return;const actual=Number(input.value),current=Number(p.qty)||0;if(!Number.isInteger(actual)||actual<0||actual>=current)return;const missing=current-actual,unit=Number(p.sell)||0,value=missing*unit;total+=value;lines.push(`<div class="itemdetails">${esc(p.name)}: ${missing} יח׳ × ${money(unit)} = <b>${money(value)}</b></div>`)});el.innerHTML=`<b>סיכום הכנסות לפי מחיר המכירה</b>${lines.length?lines.join(''):'<div class="hint">כרגע אין חוסרים. כשיהיו חוסרים, יוצג כאן החישוב לכל מוצר.</div>'}<hr style="border:0;border-top:1px solid #d8c9a8;margin:10px 0"><div>סך כל ההכנסות הצפויות מהחוסרים: <b style="font-size:1.2em">${money(total)}</b></div><div class="hint">החישוב משתמש במחיר המכירה שהוגדר לכל מוצר, ולא במחיר הקנייה.</div>`;}
+function updateStockCountRevenueSummary(){const el=$('stockCountRevenueSummary');if(!el)return;const lines=[];let total=0;products.forEach((p,i)=>{if(p.archived)return;const input=$('count_'+i);if(!input)return;const actual=Number(input.value),current=Number(p.qty)||0;if(!Number.isInteger(actual)||actual<0||actual>=current)return;const missing=current-actual,unit=Number(p.sell)||0,value=missing*unit;total+=value;lines.push(`<div class="itemdetails">${pPhoto(p,30)}${esc(p.name)}: ${missing} יח׳ × ${money(unit)} = <b>${money(value)}</b></div>`)});el.innerHTML=`<b>סיכום הכנסות לפי מחיר המכירה</b>${lines.length?lines.join(''):'<div class="hint">כרגע אין חוסרים. כשיהיו חוסרים, יוצג כאן החישוב לכל מוצר.</div>'}<hr style="border:0;border-top:1px solid #d8c9a8;margin:10px 0"><div>סך כל ההכנסות הצפויות מהחוסרים: <b style="font-size:1.2em">${money(total)}</b></div><div class="hint">החישוב משתמש במחיר המכירה שהוגדר לכל מוצר, ולא במחיר הקנייה.</div>`;}
 function renderExtra(){
  const best=[...products].sort((a,b)=>(b.sold||0)-(a.sold||0));
- $('bestSellerList').innerHTML=best.length?best.map((p,i)=>`<div class="item"><div class="itemtop"><b>${i+1}. ${esc(p.name)}</b><span class="pill">${p.sold||0} נמכרו</span></div><div class="itemdetails">רווח ממומש: ${money(p.realized||0)} · מלאי נוכחי: ${p.qty}</div></div>`).join(''):'<div class="empty">עדיין אין נתוני מכירות.</div>';
+ $('bestSellerList').innerHTML=best.length?best.map((p,i)=>`<div class="item"><div class="itemtop">${pPhoto(p,48)}<b>${i+1}. ${esc(p.name)}</b><span class="pill">${p.sold||0} נמכרו</span></div><div class="itemdetails">רווח ממומש: ${money(p.realized||0)} · מלאי נוכחי: ${p.qty}</div></div>`).join(''):'<div class="empty">עדיין אין נתוני מכירות.</div>';
  let n=numbers();$('bizRealized').textContent=money(n.realized);$('bizCosts').textContent=money(n.personal+n.ex);$('bizNet').textContent=money(n.net);$('bizStock').textContent=money(products.reduce((a,p)=>a+(p.cost||0)*(p.qty||0),0));
- $('bizProducts').innerHTML=products.some(p=>!p.archived)?products.filter(p=>!p.archived).map(p=>`<div class="item">${esc(p.name)} · במלאי ${p.qty} · נמכרו ${p.sold||0}</div>`).join(''):'<div class="empty">אין מוצרים במלאי.</div>';
+ $('bizProducts').innerHTML=products.some(p=>!p.archived)?products.filter(p=>!p.archived).map(p=>`<div class="item">${pPhoto(p,40)}${esc(p.name)} · במלאי ${p.qty} · נמכרו ${p.sold||0}</div>`).join(''):'<div class="empty">אין מוצרים במלאי.</div>';
  $('stockCountList').innerHTML=products.some(p=>!p.archived)?products.map((p,i)=>({p,i})).filter(x=>!x.p.archived).map(({p,i})=>`<div class="item"><div class="itemtop">${p.photo?`<img src="${p.photo}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px">`:''}<b>${esc(p.name)}</b><span class="pill">במערכת: ${p.qty}</span></div><div class="itemdetails">מחיר מכירה ליחידה: <b>${money(p.sell)}</b></div><label>כמה יש בפועל?</label><input type="number" min="0" step="1" id="count_${i}" value="${p.qty}" oninput="updateStockCountRevenueSummary()"></div>`).join(''):'<div class="empty">אין מוצרים לספירה.</div>';updateStockCountRevenueSummary();
  $('stockCountHistory').innerHTML=stockCounts.length?stockCounts.slice().reverse().map(c=>{const lines=(c.changes||[]).map(x=>{const p=products.find(z=>String(z.name||'').trim().toLowerCase()===String(x.name||'').trim().toLowerCase()),unit=x.unitSell!==undefined?Number(x.unitSell):(Number(p?.sell)||0),revenue=x.revenue!==undefined?Number(x.revenue):(Number(x.missing)||0)*unit;return `${esc(x.name)}: ${x.missing} יח׳ × ${money(unit)} = ${money(revenue)}`});const total=(c.changes||[]).reduce((sum,x)=>{const p=products.find(z=>String(z.name||'').trim().toLowerCase()===String(x.name||'').trim().toLowerCase()),unit=x.unitSell!==undefined?Number(x.unitSell):(Number(p?.sell)||0);return sum+(x.revenue!==undefined?Number(x.revenue):(Number(x.missing)||0)*unit)},0);return `<div class="item"><b>${formatDate(c.date)}</b><div class="itemdetails">${lines.join('<br>')||'לא נמצאו הפרשים'}</div><div class="calc">סך הכנסות לפי מחירי המכירה: <b>${money(total)}</b></div></div>`}).join(''):'<div class="empty">אין עדיין ספירות קודמות.</div>';
 }
@@ -782,7 +764,7 @@ const baseRenderStagedPanelV3=renderStagedPanel;renderStagedPanel=function(){bas
 // Product detail screen: preserve all original controls and append flexible quantity-based selling.
 openProduct=function(i){baseOpenProductV3(i);const p=products[i];if(!p)return;const box=$('modalDetails');const promo=p.promoEnabled&&Number(p.promoQty)>0?`<div class="calc"><span class="promo-tag">מבצע פעיל</span><br>${Number(p.promoQty)} יחידות ב־${money(p.promoPrice)}<br>הכנסה צפויה מהמלאי לפי המבצע: <b>${money(promoRevenue(p,p.qty))}</b><br>רווח צפוי מהמלאי לפי המבצע: <b>${money(promoRevenue(p,p.qty)-promoCost(p,p.qty))}</b></div>`:'<div class="calc">לא הוגדר מבצע למוצר. המכירה תחושב לפי מחיר היחידה הרגיל.</div>';
 box.insertAdjacentHTML('beforeend',`${promo}<details class="section" style="margin-top:12px"><summary style="cursor:pointer;font-weight:800;padding:8px 2px">🛍️ רישום מכירה – לחץ לפתיחה</summary><label>כמות יחידות שנמכרו</label><input id="saleQtyV3" type="number" min="1" step="1" value="1"><label>אופן חישוב המחיר</label><select id="saleModeV3"><option value="auto">השתמש במבצע שהוגדר (אם קיים)</option><option value="regular">מחיר רגיל לכל יחידה</option></select><div id="salePreviewV3" class="calc"></div><button class="primary" style="width:100%" onclick="recordProductSaleV3(${i})">אישור מכירה ועדכון המלאי</button></details>`);$('saleQtyV3').addEventListener('input',()=>updateSalePreviewV3(i));$('saleModeV3').addEventListener('change',()=>updateSalePreviewV3(i));updateSalePreviewV3(i);};
-const baseOpenFinanceDetailV3=openFinanceDetail;openFinanceDetail=function(type){if(type!=='revenue'){baseOpenFinanceDetailV3(type);return;}const n=numbers();const lines=products.filter(p=>(Number(p.sold)||0)>0).map(p=>{const rev=p.soldRevenue!==undefined?Number(p.soldRevenue):Number(p.sold||0)*Number(p.sell||0);return `<div class="item"><b>${esc(p.name)}</b><div class="itemdetails">נמכרו ${Number(p.sold)||0} יחידות · הכנסה בפועל: <b>${money(rev)}</b> · ממוצע ליחידה: ${money(rev/Math.max(1,Number(p.sold)||0))}</div></div>`;});const deals=friendDiscounts.map(r=>`<div class="item">הנחה לחבר · ${esc(r.product)} · ${Number(r.qty)} יח׳ · שולם ${money(r.paid)} · הנחה ${money(r.discount)}</div>`);$('financeDetailTitle').textContent='פירוט הכנסות ממכירות';$('financeDetailBody').innerHTML=(lines.join('')||'<div class="empty">אין עדיין מכירות.</div>')+(deals.length?'<h3>מתוך ההכנסות – עסקאות הנחה לחברים</h3>'+deals.join(''):'')+`<div class="calc">סך הכנסות ממכירות בפועל: <b>${money(n.revenue)}</b></div>`;$('financeDetailModal').classList.remove('hidden');};
+const baseOpenFinanceDetailV3=openFinanceDetail;openFinanceDetail=function(type){if(type!=='revenue'){baseOpenFinanceDetailV3(type);return;}const n=numbers();const lines=products.filter(p=>(Number(p.sold)||0)>0).map(p=>{const rev=p.soldRevenue!==undefined?Number(p.soldRevenue):Number(p.sold||0)*Number(p.sell||0);return `<div class="item">${pPhoto(p,40)}<b>${esc(p.name)}</b><div class="itemdetails">נמכרו ${Number(p.sold)||0} יחידות · הכנסה בפועל: <b>${money(rev)}</b> · ממוצע ליחידה: ${money(rev/Math.max(1,Number(p.sold)||0))}</div></div>`;});const deals=friendDiscounts.map(r=>`<div class="item">הנחה לחבר · ${esc(r.product)} · ${Number(r.qty)} יח׳ · שולם ${money(r.paid)} · הנחה ${money(r.discount)}</div>`);$('financeDetailTitle').textContent='כמה כסף נכנס ממכירות';$('financeDetailBody').innerHTML=(lines.join('')||'<div class="empty">אין עדיין מכירות.</div>')+(deals.length?'<h3>מתוך ההכנסות – עסקאות הנחה לחברים</h3>'+deals.join(''):'')+`<div class="calc">סך כל הכסף שנכנס ממכירות: <b>${money(n.revenue)}</b></div>`;$('financeDetailModal').classList.remove('hidden');};
 function updateSalePreviewV3(i){const p=products[i],q=Number($('saleQtyV3')?.value),mode=$('saleModeV3')?.value;if(!p||!Number.isInteger(q)||q<1){$('salePreviewV3').textContent='הזן כמות שלמה וחיובית.';return}const usePromo=mode==='auto'&&p.promoEnabled,rev=usePromo?promoRevenue(p,q):q*Number(p.sell||0),cost=promoCost(p,q);$('salePreviewV3').innerHTML=`הכנסה בפועל: <b>${money(rev)}</b><br>עלות היחידות: <b>${money(cost)}</b><br>רווח מהמכירה: <b>${money(rev-cost)}</b><br>מלאי אחרי המכירה: <b>${Number(p.qty)-q}</b>`;}
 function recordProductSaleV3(i){const p=products[i],q=Number($('saleQtyV3')?.value),mode=$('saleModeV3')?.value;if(!p||!Number.isInteger(q)||q<1){alert('נא להזין כמות שלמה וחיובית.');return}if(q>Number(p.qty||0)){alert('אין מספיק יחידות במלאי.');return}const rev=mode==='auto'&&p.promoEnabled?promoRevenue(p,q):q*Number(p.sell||0);if(!confirm(`לאשר מכירת ${q} יחידות ${p.name} תמורת ${money(rev)}?`))return;const oldSold=Number(p.sold)||0;p.qty-=q;p.sold=oldSold+q;p.soldRevenue=(p.soldRevenue!==undefined?Number(p.soldRevenue):Number(p.sell||0)*oldSold)+rev;p.realized=(Number(p.realized)||0)+rev-promoCost(p,q);save();openProduct(i);alert('המכירה נרשמה והמלאי והסיכומים עודכנו.');}
 // Friend discounts: variable paid price on every transaction; no permanent friend-specific price.
@@ -908,6 +890,106 @@ renderTakeVisualPicker();renderEnhancementPanels();
  window.toggleTakeForm=function(){const s=$('takeFormSection');if(!s)return;const willShow=s.classList.contains('hidden');s.classList.toggle('hidden',!willShow);if(willShow){try{renderTakeVisualPicker()}catch(e){}s.scrollIntoView({behavior:'smooth',block:'start'});}};
  const baseShowV17=show;
  show=function(id,fromBack){baseShowV17(id,fromBack);if(id==='take'){const s=$('takeFormSection');if(s)s.classList.add('hidden');}};
+ refresh();
+})();
+</script>
+
+<style>
+.cash-main{background:#fff9e9;border:2px solid var(--gold)}
+.bottom-back{margin:22px 0 10px;text-align:center}
+.bottom-back button{display:block;width:100%;max-width:340px;margin:0 auto;min-height:44px;font-size:15px}
+</style>
+<div id="cashOutModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card">
+ <div class="navback"><h2>💸 הוצאתי מהקופה</h2><button class="secondary" type="button" onclick="closeCashOutPanel()">סגירה</button></div>
+ <div class="section"><h3>רשום כסף שיצא מהקופה</h3>
+  <label>כמה כסף הוצאת? (₪)</label><input id="cashOutAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לדוגמה: 100">
+  <label>בשביל מה?</label><input id="cashOutReason" placeholder="לדוגמה: שקיות, לקחתי לעצמי">
+  <label style="display:flex;gap:10px;align-items:flex-start"><input id="cashOutBusiness" type="checkbox" style="width:auto;margin-top:4px"><span>זו הוצאה של העסק (שקיות, ציוד...). תוריד אותה גם מהרווח.</span></label>
+  <button class="primary" type="button" style="width:100%" onclick="saveCashOut()">שמירה</button></div>
+ <div class="calc" id="cashOutSummary"></div>
+ <h3>מה הוצאתי מהקופה</h3><div id="cashOutList"></div>
+</div></div>
+<script>
+// v18: cash cube, money taken out of the till, photos everywhere, back buttons at the bottom.
+(function(){
+ window.pPhoto=function(p,sz){sz=sz||44;const st='display:inline-block;vertical-align:middle;margin-inline-end:8px;border-radius:9px;flex:0 0 '+sz+'px;width:'+sz+'px;height:'+sz+'px;';return p&&p.photo?'<img src="'+p.photo+'" alt="" style="'+st+'object-fit:cover">':'<span style="'+st+'background:#f3ecdc;text-align:center;line-height:'+sz+'px;font-size:'+Math.round(sz/2)+'px">📦</span>';};
+ window.pPhotoByName=function(n,sz){const k=String(n||'').trim().toLowerCase();return pPhoto(products.find(x=>String(x.name||'').trim().toLowerCase()===k),sz)};
+
+ /* ---------- cash ---------- */
+ const CASH_KEY='els_cashout';
+ const readCash=()=>{try{const v=JSON.parse(localStorage.getItem(CASH_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+ const writeCash=a=>{try{localStorage.setItem(CASH_KEY,JSON.stringify(a))}catch(e){alert('לא הצלחתי לשמור. נסה ליצור גיבוי ולפנות מקום בטלפון.');throw e}};
+ const cashNow=()=>{const n=numbers();const out=readCash().reduce((s,x)=>s+(Number(x.amount)||0),0);return{income:n.revenue,out,now:n.revenue-out}};
+ let cashOutOpen=false;
+ function renderCashCubes(){const c=cashNow();const a=$('sCashNow'),b=$('sCashOutTotal'),h=$('sCashHint');if(a)a.textContent=money(c.now);if(b)b.textContent=money(c.out);if(h)h.textContent=c.now<0?'המספר שלילי: הוצאת יותר ממה שנרשם כמכירות':'הכסף שנכנס ממכירות פחות מה שהוצאתי מהקופה';}
+ function renderCashOutList(){const list=readCash().slice().reverse();const c=cashNow();
+  $('cashOutSummary').innerHTML='בקופה צריך להיות עכשיו: <b>'+money(c.now)+'</b><br>סך הכול יצא מהקופה: <b>'+money(c.out)+'</b>';
+  $('cashOutList').innerHTML=list.length?list.map(x=>'<div class="item"><div class="itemtop"><b>'+money(x.amount)+'</b><span class="pill">'+formatDate(x.date)+(x.time?' · '+esc(x.time):'')+'</span></div><div class="itemdetails">'+esc(x.reason||'')+(x.kind==='purchase'?' (קניית מלאי)':'')+(x.business?' · הוצאה של העסק':'')+'</div><button class="del" data-id="'+esc(x.id)+'" onclick="deleteCashOut(this.dataset.id)">מחיקה</button></div>').join(''):'<div class="empty">עדיין לא רשמת הוצאה מהקופה.</div>';}
+ window.openCashOutPanel=function(){cashOutOpen=true;$('cashOutAmount').value='';$('cashOutReason').value='';$('cashOutBusiness').checked=false;renderCashOutList();$('cashOutModal').classList.remove('hidden')};
+ window.closeCashOutPanel=function(){cashOutOpen=false;$('cashOutModal').classList.add('hidden')};
+ window.saveCashOut=function(){
+  const amount=Number($('cashOutAmount').value),reason=$('cashOutReason').value.trim(),business=$('cashOutBusiness').checked;
+  if(!Number.isFinite(amount)||amount<=0){alert('כתוב כמה כסף הוצאת.');return}
+  if(!reason){alert('כתוב בשביל מה הוצאת את הכסף.');return}
+  const id='co_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+  const rec={id,date:dateNow(),time:new Date().toTimeString().slice(0,5),amount:Number(amount.toFixed(2)),reason,business,kind:'out'};
+  const all=readCash();all.push(rec);writeCash(all);
+  if(business){expenses.push({name:reason,amount:rec.amount,date:rec.date,cashId:id});save();}else{refresh();}
+  $('cashOutAmount').value='';$('cashOutReason').value='';$('cashOutBusiness').checked=false;renderCashOutList();
+  alert('נשמר. בקופה צריך להיות עכשיו: '+money(cashNow().now));
+ };
+ window.deleteCashOut=function(id){
+  if(!confirm('למחוק את הרשומה הזו? הכסף יחזור לקופה.'))return;
+  writeCash(readCash().filter(x=>x.id!==id));
+  const k=expenses.findIndex(e=>e.cashId===id);if(k>=0){expenses.splice(k,1);save();}else{refresh();}
+  renderCashOutList();
+ };
+ window.openCashDetail=function(){const c=cashNow();
+  $('financeDetailTitle').textContent='בקופה צריך להיות';
+  $('financeDetailBody').innerHTML='<div class="calc">כסף שנכנס ממכירות: <b>'+money(c.income)+'</b><br>כסף שיצא מהקופה: <b>'+money(c.out)+'</b><hr><b>בקופה צריך להיות: '+money(c.now)+'</b></div><p class="hint">מכירות כוללות גם חוסרים שנרשמו בספירת מלאי. קניות שלא שולמו מהקופה לא מורידות כסף מכאן. כשאתה מוציא כסף מהקופה, רשום אותו בקובייה "הוצאתי מהקופה".</p>';
+  $('financeDetailModal').classList.remove('hidden');};
+
+ const baseRefresh=refresh;
+ refresh=function(){baseRefresh();renderCashCubes();if(cashOutOpen)renderCashOutList();};
+
+ const baseDelExpense=delExpense;
+ delExpense=function(i){const e=expenses[i];const cid=e&&e.cashId;baseDelExpense(i);if(cid&&!expenses.some(x=>x.cashId===cid)){writeCash(readCash().filter(x=>x.id!==cid));refresh();}};
+
+ const baseSaveStaged=saveStagedProducts;
+ saveStagedProducts=function(){
+  const before=purchases.length;baseSaveStaged.apply(this,arguments);
+  if(purchases.length>before){const b=purchases[purchases.length-1];
+   if(confirm('שילמת על הקנייה הזאת ('+money(b.total)+') מהקופה?\n\nאישור = כן, שילמתי מהקופה\nביטול = לא, שילמתי מהכיס')){
+    const all=readCash();all.push({id:'co_'+Date.now()+'_p',date:b.date||dateNow(),time:b.time||'',amount:Number(b.total)||0,reason:'קניית מלאי מספר '+b.number,business:false,kind:'purchase',purchaseNumber:b.number});writeCash(all);refresh();}}
+ };
+ const baseDelPurchase=delPurchase;
+ delPurchase=function(i){const num=purchases[i]&&purchases[i].number;const len=purchases.length;baseDelPurchase(i);
+  if(num&&purchases.length<len){const cur=readCash(),rest=cur.filter(x=>!(x.kind==='purchase'&&x.purchaseNumber===num));if(rest.length!==cur.length){writeCash(rest);refresh();}}};
+
+ /* ---------- photo pickers ---------- */
+ function pickerHtml(arr,fn,sel){return arr.map(({p,i})=>'<button type="button" class="product-visual-card'+(i===sel?' selected':'')+'" onclick="'+fn+'('+i+')">'+(p.photo?'<img src="'+p.photo+'" alt="">':'<div style="height:54px">📦</div>')+'<strong>'+esc(p.name)+'</strong><small>'+p.qty+' במלאי</small></button>').join('');}
+ window.renderFriendPicker=function(){const el=$('friendVisualPicker'),s=$('friendProduct');if(!el||!s)return;el.innerHTML=pickerHtml(products.map((p,i)=>({p,i})).filter(x=>!x.p.archived),'chooseFriendProduct',s.value===''?-1:Number(s.value));};
+ window.chooseFriendProduct=function(i){$('friendProduct').value=String(i);updateFriendPreview();renderFriendPicker();};
+ const baseFillFriend=fillFriendProducts;fillFriendProducts=function(){baseFillFriend();renderFriendPicker();};
+ $('friendProduct').addEventListener('change',renderFriendPicker);
+ window.renderEditLinePicker=function(){const el=$('editLinePicker'),s=$('editLineProduct');if(!el||!s)return;el.innerHTML=pickerHtml(products.map((p,i)=>({p,i})),'chooseEditLineProduct',s.value==='__new'||s.value===''?-1:Number(s.value));};
+ window.chooseEditLineProduct=function(i){$('editLineProduct').value=String(i);fillEditLineProduct();renderEditLinePicker();};
+ const baseAddEditLine=addEditLine;addEditLine=function(){baseAddEditLine();renderEditLinePicker();};
+ $('editLineProduct').addEventListener('change',renderEditLinePicker);
+
+ /* ---------- back buttons at the bottom of every screen ---------- */
+ function backBtn(onclick){const b=document.createElement('button');b.type='button';b.className='secondary';b.setAttribute('onclick',onclick);b.textContent='← חזרה למסך הקודם';return b;}
+ document.querySelectorAll('section[id]').forEach(sec=>{
+  if(sec.id==='home')return;
+  const top=sec.querySelector('.navback button.secondary');
+  const onclick=top?top.getAttribute('onclick'):'return window.goBack(event)';
+  if(!top){const w=document.createElement('div');w.className='navback';w.style.marginBottom='8px';w.appendChild(document.createElement('span'));w.appendChild(backBtn(onclick));sec.insertBefore(w,sec.firstChild);}
+  if(!sec.querySelector(':scope > .bottom-back')){const d=document.createElement('div');d.className='bottom-back';d.appendChild(backBtn(onclick));sec.appendChild(d);}
+ });
+ document.querySelectorAll('.modal-card').forEach(card=>{
+  const top=card.querySelector('.navback button.secondary');if(!top||card.querySelector(':scope > .bottom-back'))return;
+  const d=document.createElement('div');d.className='bottom-back';const b=top.cloneNode(true);b.textContent='סגירה';d.appendChild(b);card.appendChild(d);
+ });
  refresh();
 })();
 </script>
