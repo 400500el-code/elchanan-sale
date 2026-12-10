@@ -51,7 +51,7 @@ label{display:block;font-size:13px;color:#514b40;margin:12px 0 6px}input{width:1
 </header>
 <main>
 <section id="home">
-  <h1>ניהול המכירה שלי</h1><p class="sub">כל מה שצריך לניהול הקיוסק – פשוט וברור</p><div id="homeAlerts"></div>
+  <h1>ניהול המכירה שלי</h1><p class="sub">כל מה שצריך לניהול הקיוסק – פשוט וברור</p><div style="display:flex"><button type="button" class="bell" onclick="openAlerts()" aria-label="התראות">🔔<span id="bellCount" class="bellcount hidden"></span></button></div>
   <div class="grid">
     <button class="action" onclick="show('add')"><span class="ico">➕</span><strong>הוספת מלאי</strong><small>רישום קנייה חדשה</small></button>
     <button class="action" onclick="show('inventory')"><span class="ico">🛒</span><strong>מוצרים בקיוסק</strong><small>המוצרים, הכמויות והרווח הצפוי</small></button>
@@ -73,7 +73,7 @@ label{display:block;font-size:13px;color:#514b40;margin:12px 0 6px}input{width:1
     <p>הגיבוי יוצר קובץ שאפשר לשמור בטלפון או בענן, כדי שיהיה לך עותק של המידע אם המכשיר יוחלף או שהנתונים בדפדפן יימחקו.</p>
     <p>הקובץ כולל את רשימת המוצרים והכמויות, תמונות המוצרים, ההוצאות, היסטוריית הקניות וספירות המלאי.</p>
     <div class="calc"><b>מועד הגיבוי האחרון</b><div id="lastBackupHeb">עדיין לא נוצר גיבוי מהמכשיר הזה</div><div id="lastBackupGreg" class="hint"></div></div>
-    <button class="primary" type="button" onclick="exportDataBackup()">💾 יצירת גיבוי והורדה לטלפון</button>
+    <button class="primary" type="button" onclick="exportDataBackup()">💾 יצירת גיבוי והורדה לטלפון</button><button class="secondary" type="button" style="width:100%;margin-top:8px" onclick="shareBackup()">📲 שלח גיבוי (וואטסאפ / מייל)</button>
     <small id="backupStatus" aria-live="polite"></small>
     <div style="margin-top:14px"><input id="restoreFile" type="file" style="display:none" onchange="restoreDataBackup(this)"><button class="secondary" type="button" style="width:100%" onclick="document.getElementById('restoreFile').click()">📂 שחזור מגיבוי (בחירת קובץ)</button></div>
   </div>
@@ -240,7 +240,7 @@ label{display:block;font-size:13px;color:#514b40;margin:12px 0 6px}input{width:1
     <label>להזכיר ספירת מלאי אחרי כמה ימים?</label><input type="number" id="setCountDays" min="1" max="30" onchange="saveSettings()">
     <label>להזכיר גיבוי אחרי כמה ימים?</label><input type="number" id="setBackupDays" min="1" max="60" onchange="saveSettings()">
     <label>להתריע שמוצר עומד להיגמר כשנשארו עד כמה יחידות?</label><input type="number" id="setLow" min="0" max="50" onchange="saveSettings()">
-    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small>
+    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v20</div>
   </div>
 </section>
 
@@ -249,7 +249,7 @@ label{display:block;font-size:13px;color:#514b40;margin:12px 0 6px}input{width:1
   <div class="row" style="gap:8px"><button class="secondary" style="flex:1" type="button" onclick="weekShift(-1)">→ שבוע קודם</button><button class="secondary" style="flex:1" type="button" onclick="weekShift(1)">שבוע הבא ←</button></div>
   <div class="calc" id="weeklyRangeLabel" style="margin-top:10px"></div>
   <div id="weeklyNote"></div>
-  <div class="cards" id="weeklyBtns"></div>
+  <div class="cards" id="weeklyBtns"></div><button class="primary" type="button" style="width:100%;margin-top:12px" onclick="shareWeekly()">📲 שלח את הסיכום בוואטסאפ</button>
 </section>
 
 <section id="weeklyDetail" class="hidden">
@@ -273,7 +273,7 @@ label{display:block;font-size:13px;color:#514b40;margin:12px 0 6px}input{width:1
     <button class="action action-row" type="button" onclick="show('friends')"><span class="ico">🤝</span><span class="action-row-copy"><strong>הנחות לחברים</strong><small>מכירה במחיר מיוחד בכל עסקה</small></span><span class="action-row-arrow">←</span></button>
     <button class="action action-row" type="button" onclick="show('bundles')"><span class="ico">🏷️</span><span class="action-row-copy"><strong>מבצעים</strong><small>מבצעים משולבים על כמה מוצרים</small></span><span class="action-row-arrow">←</span></button>
   </div>
-  <button class="secondary actions-back-bottom" type="button" onclick="return window.goBack(event)" aria-label="חזרה למסך הקודם">← חזרה למסך הקודם</button>
+  
 </section>
 </main>
 <div id="purchasePicker" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card"><div class="navback"><h2>בחירת מוצר מהמלאי</h2><button class="secondary" onclick="closePurchasePicker()">סגירה</button></div><p class="hint">בחר מוצר קיים כדי להוסיף לו כמות. אם זה מוצר חדש, לחץ על הכפתור למטה.</p><div class="searchbar"><span>🔍</span><input id="purchasePickerSearch" type="search" placeholder="חיפוש בין כל המוצרים..."></div><div id="purchasePickerList"></div><button class="primary" style="width:100%;margin-top:12px" onclick="newPurchaseProduct()">＋ מוצר חדש</button></div></div>
@@ -439,7 +439,7 @@ function refresh(){
  const stockCost=products.reduce((a,p)=>a+safenum(p.cost)*safenum(p.qty),0),futureRevenue=products.reduce((a,p)=>a+safenum(p.sell)*safenum(p.qty),0);
  $('invStockCost').textContent=money(stockCost);$('invFutureRevenue').textContent=money(futureRevenue);$('invFutureProfit').textContent=money(futureRevenue-stockCost);
  $('inventoryList').innerHTML=visibleInv.length?visibleInv.map(({p,i})=>`<button class="item" style="display:block;width:100%;text-align:right" onclick="openProduct(${i})"><div class="itemtop">${p.photo?`<img src="${p.photo}" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:9px">`:''}<b>${esc(p.name)}</b><span class="pill" ${Number(p.qty)<=0?'style="background:#fde2e2;color:#b00020;font-weight:700"':''}>${Number(p.qty)<=0?'נגמר':'במלאי: '+p.qty}</span></div></button>`).join(''):'<div class="empty">עדיין לא הוספת מוצרים. הוסף מלאי דרך מסך הבית.</div>';
- const prodQ=($('productSearch')?.value||'').trim().toLowerCase(); const visibleProd=products.map((p,i)=>({p,i})).filter(x=>!x.p.archived&&fuzzyMatch(x.p.name,prodQ)&&(productFilter==='all'||(productFilter==='new'?!!x.p.createdAt:!x.p.createdAt)));
+ const prodQ=($('productSearch')?.value||'').trim().toLowerCase(); const visibleProd=products.map((p,i)=>({p,i})).filter(x=>!x.p.archived&&fuzzyMatch(x.p.name,prodQ)&&(!!prodQ||productFilter==='all'||(productFilter==='new'?!!x.p.createdAt:!x.p.createdAt)));
  $('productList').innerHTML=visibleProd.length?visibleProd.map(({p,i})=>`<div class="item"><div class="itemtop">${p.photo?`<img src="${p.photo}" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:10px">`:'<span class="pill">ללא תמונה</span>'}<button class="itemname" style="background:none;padding:0" onclick="openProduct(${i})">${esc(p.name)}</button><span class="pill">${money(p.sell)} ליחידה</span><button class="secondary" onclick="openProduct(${i})">עריכת תמונה</button><button class="del" onclick="delProduct(${i})">מחיקת מוצר</button></div><div class="itemdetails">קנייה: ${money(p.cost)} ליחידה · במלאי: ${p.qty}<br>נמכרו: ${p.sold||0} · נלקחו אישית: ${p.taken||0}<br>רווח צפוי על המלאי שנותר: ${money(p.promoEnabled&&Number(p.promoQty)>0?(Math.floor(p.qty/p.promoQty)*p.promoPrice+(p.qty%p.promoQty)*p.sell)-p.cost*p.qty:(p.sell-p.cost)*p.qty)}<br>רווח ממומש: ${money(p.realized||0)}</div></div>`).join(''):'<div class="empty">עדיין לא הוספת מוצרים.</div>';
  $('takeProduct').innerHTML=products.map((p,i)=>({p,i})).filter(x=>!x.p.archived).map(({p,i})=>`<option value="${i}">${esc(p.name)} — במלאי ${p.qty}</option>`).join('');
  $('priceList').innerHTML=products.some(p=>!p.archived)?products.filter(p=>!p.archived).slice().sort((a,b)=>a.name.localeCompare(b.name,'he')).map(p=>`<div class="item"><div class="itemtop">${pPhoto(p,54)}<b>${esc(p.name)}</b><span class="pill" ${Number(p.qty)<=0?'style="background:#fde2e2;color:#b00020;font-weight:700"':''}>${Number(p.qty)<=0?'נגמר':'במלאי: '+p.qty}</span></div><div class="row"><div class="metric"><small>מחיר קנייה ליחידה</small><b>${money(p.cost)}</b></div><div class="metric"><small>מחיר מכירה ליחידה</small><b>${money(p.sell)}</b></div></div><div class="itemdetails">רווח ליחידה: <b>${money((p.sell||0)-(p.cost||0))}</b></div></div>`).join(''):'<div class="empty">עדיין אין מוצרים במחירון. הוסף מלאי כדי שהמחירים יופיעו כאן.</div>';
@@ -762,7 +762,9 @@ function renderInvoiceHistory(){
  if(!purchases.length){el.innerHTML='<div class="empty">עדיין לא נרשמו קניות.</div>';return}
  el.innerHTML=purchases.map((b,i)=>{const total=Number.isFinite(Number(b.total))?Number(b.total):(b.lines||[]).reduce((a,l)=>a+(Number(l.qty)||0)*(Number(l.cost)||0),0);const lines=(b.lines||[]).map(l=>`<div class="item"><div class="itemtop">${(()=>{const p=products.find(x=>String(x.name).trim().toLowerCase()===String(l.name).trim().toLowerCase());return p&&p.photo?`<img src="${p.photo}" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:8px">`:''})()}<b>${esc(l.name)}</b><span class="pill">${Number(l.qty)||0} יח׳</span></div><div class="itemdetails">קנייה ליחידה: ${money(l.cost)} · מכירה ליחידה: ${money(l.sell??((Number(l.cost)||0)+3))}<br>סך שורה: ${money((Number(l.qty)||0)*(Number(l.cost)||0))}</div></div>`).join('');return `<details class="section invoice-card"><summary style="list-style:none;cursor:pointer"><div class="itemtop" style="align-items:center"><span style="font-size:26px">🧾</span><div style="flex:1"><b>חשבונית קנייה מספר ${esc(b.number||'—')}</b><div class="hint">${esc(b.place||'חנות לא צוינה')}</div></div><span class="pill">${money(total)}</span></div><div class="itemdetails">תאריך לועזי: ${formatDate(b.date)} · תאריך עברי: ${formatHebrewDate(b.date)}<br>שעת קנייה: ${esc(b.time||'לא צוינה')}<br>סך כל ההוצאה: <b>${money(total)}</b></div></summary><div class="section" style="margin-top:12px"><h3>פירוט הקנייה</h3>${lines}<div class="calc">סך כל ההוצאה בחשבונית: <b>${money(total)}</b></div><div class="row"><button class="secondary" onclick="editPurchase(${i})">✏️ עריכת מלאי</button><button class="del" onclick="delPurchase(${i})">מחיקת קנייה</button></div></div></details>`}).reverse().join('');
 }
-function formatDate(s){if(!s)return'';let [y,m,d]=s.split('-');return `${d}.${m}.${y}`}
+function hebGem(n){const o=['','א','ב','ג','ד','ה','ו','ז','ח','ט'],t=['','י','כ','ל'];let x=n===15?'טו':n===16?'טז':t[Math.floor(n/10)]+o[n%10];return x.length>1?x.slice(0,-1)+'״'+x.slice(-1):x+'׳'}
+function hebDate(s){try{const [y,m,d]=s.split('-').map(Number);const f=new Intl.DateTimeFormat('he-u-ca-hebrew',{day:'numeric',month:'long'}).format(new Date(y,m-1,d,12));return f.replace(/^(\d+)/,(a,n)=>hebGem(Number(n)))}catch(e){return ''}}
+function formatDate(s){if(!s)return'';let [y,m,d]=s.split('-');const h=hebDate(s);return `${d}.${m}.${y}`+(h?' · '+h:'')}
 refresh();updateBackupDate();
 $('purchasePickerSearch')?.addEventListener('input',renderPurchasePicker);
 ["inventorySearch","productSearch"].forEach(id=>$(id)?.addEventListener("input",refresh));
@@ -1005,6 +1007,7 @@ renderTakeVisualPicker();renderEnhancementPanels();
  window.payChoose=function(kind){const b=window.__payB;$('payModal').classList.add('hidden');if(!b)return;b.paidFrom=kind;
   if(kind==='till'){const all=readCash();all.push({id:'co_'+Date.now()+'_p',date:b.date||dateNow(),time:b.time||'',amount:Number(b.total)||0,reason:'קניית מלאי מספר '+b.number,business:false,kind:'purchase',purchaseNumber:b.number});writeCash(all);}
   window.__payB=null;save();refresh();};
+ window.__cashNow=function(){return cashNow().now};
  const baseDelPurchase=delPurchase;
  delPurchase=function(i){const num=purchases[i]&&purchases[i].number;const len=purchases.length;baseDelPurchase(i);
   if(num&&purchases.length<len){const cur=readCash(),rest=cur.filter(x=>!(x.kind==='purchase'&&x.purchaseNumber===num));if(rest.length!==cur.length){writeCash(rest);refresh();}}};
@@ -1054,6 +1057,7 @@ renderTakeVisualPicker();renderEnhancementPanels();
 .alertbox{display:block;width:100%;text-align:right;margin:8px 0;padding:12px;border-radius:14px;border:2px solid #e0b34a;background:#fff4d6;color:#4b3a00;font-size:15px}
 .alertbox.red{border-color:#d33;background:#fde2e2;color:#7a0010}
 .alertbox.orange{border-color:#e08a2a;background:#ffe9d1;color:#5a3000}
+.bell{position:relative;width:52px;height:52px;min-height:52px;padding:0;font-size:26px;border-radius:14px;margin:4px 0 8px}.bellcount{position:absolute;top:-6px;left:-6px;min-width:22px;height:22px;line-height:22px;border-radius:11px;background:#d33;color:#fff;font-size:13px;font-weight:700;text-align:center}.alertbox .x{float:left;background:none;border:0;font-size:18px;padding:0 4px;min-height:0;color:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{padding:6px 12px;border-radius:999px;border:1px solid currentColor;background:#fff;color:inherit;font-size:14px}
 .invtotal{display:block;width:100%;text-align:center;padding:18px;margin:10px 0;border-radius:18px;border:2px solid var(--gold);background:#fff9e9}
 .invtotal b{display:block;font-size:30px}
@@ -1089,21 +1093,34 @@ renderTakeVisualPicker();renderEnhancementPanels();
  function aBox(kind,text,click){return '<button type="button" class="alertbox '+kind+'" onclick="'+click+'">'+text+'</button>'}
 
  // ---------- home alerts ----------
- function renderHomeAlerts(){const el=$$('homeAlerts');if(!el)return;const s=getS();let h='';
+ const DKEY='els_alert_dismiss',SNOOZE=4*3600*1000;
+ function dismissed(){try{return JSON.parse(localStorage.getItem(DKEY)||'{}')||{}}catch(e){return{}}}
+ window.dismissAlert=function(k){const d=dismissed();d[k]=Date.now();try{localStorage.setItem(DKEY,JSON.stringify(d))}catch(e){}renderHomeAlerts()};
+ function getChecks(){try{return JSON.parse(localStorage.getItem('els_cashchecks')||'[]')||[]}catch(e){return[]}}
+ function shopItems(){const s=getS(),r=rates(),out=[];products.filter(p=>!p.archived).forEach(p=>{const q=num(p.qty),rt=r[p.name]||0;const need=rt>=0.05?Math.max(1,Math.ceil(rt*7-q)):null;if(q<=0)out.push({p,need,why:'נגמר'});else if(q<=s.lowStock)out.push({p,need,why:'עומד להיגמר'});else if(rt>=0.05&&q/rt<=7)out.push({p,need,why:'כדאי להזמין',rt,left:q/rt})});return out}
+ function renderHomeAlerts(){const s=getS();const A=[];
   const cs=sortedCounts();const last=cs.length?cs[cs.length-1].date:null;const ds=daysSince(last);
-  if(!last)h+=aBox('','📦 עוד לא עשית ספירת מלאי. לחץ כדי להתחיל.',"show('stockcount')");
-  else if(ds>=s.countDays)h+=aBox('orange','📦 עברו '+ds+' ימים מהספירה האחרונה. הגיע הזמן לספור מלאי.',"show('stockcount')");
+  if(!last)A.push(['count','📦 עוד לא עשית ספירת מלאי.',"closeAlerts();show('stockcount')",'']);
+  else if(ds>=s.countDays)A.push(['count','📦 עברו '+ds+' ימים מהספירה האחרונה. הגיע הזמן לספור מלאי.',"closeAlerts();show('stockcount')",'orange']);
+  if(!getChecks().some(c=>c.d===dateNow()))A.push(['cash','💵 עוד לא ספרת את הקופה היום. לחץ כדי לספור.',"closeAlerts();openCashCheck()",'']);
   const lb=localStorage.getItem('els_last_backup_at');const bd=lb?Math.floor((Date.now()-new Date(lb).getTime())/86400000):null;
-  if(bd===null)h+=aBox('','🛡️ עוד לא עשית גיבוי מהמכשיר הזה. לחץ כדי לגבות.',"show('backup')");
-  else if(bd>=s.backupDays)h+=aBox('','🛡️ עברו '+bd+' ימים מהגיבוי האחרון. הגיע הזמן לגבות.',"show('backup')");
-  const act=products.filter(p=>!p.archived);
-  const out=act.filter(p=>num(p.qty)<=0),low=act.filter(p=>num(p.qty)>0&&num(p.qty)<=s.lowStock);
-  const chip=p=>'<button type="button" class="chip" onclick="openProduct('+products.indexOf(p)+')">'+esc(p.name)+(num(p.qty)>0?' ('+p.qty+')':'')+'</button>';
-  if(out.length)h+='<div class="alertbox red">🔴 נגמר:<div class="chips">'+out.map(chip).join('')+'</div></div>';
-  if(low.length)h+='<div class="alertbox orange">🟠 עומד להיגמר:<div class="chips">'+low.map(chip).join('')+'</div></div>';
-  const r=rates();const sug=[];act.forEach(p=>{const rt=r[p.name];if(!rt||rt<0.05)return;const left=num(p.qty)/rt;if(left<=7){sug.push({p,rt,left,need:Math.max(1,Math.ceil(rt*7-num(p.qty)))})}});
-  if(sug.length){sug.sort((a,b)=>a.left-b.left);h+='<details class="alertbox"><summary>🛒 כדאי להזמין ('+sug.length+')</summary>'+sug.map(x=>'<div class="wrow">'+pPhoto(x.p,36)+'<div class="grow"><b>'+esc(x.p.name)+'</b><div class="hint">מוכר בערך '+x.rt.toFixed(1)+' ליום · נשארו '+x.p.qty+' · '+(x.left<1?'נגמר היום־מחר':'מספיק לעוד כ־'+Math.round(x.left)+' ימים')+'</div></div><span class="pill">לקנות כ־'+x.need+'</span></div>').join('')+'<div class="hint">ההצעה מחושבת לפי מה שנמכר בין הספירות, לשבוע קדימה.</div></details>'}
-  el.innerHTML=h}
+  if(bd===null)A.push(['backup','🛡️ עוד לא עשית גיבוי מהמכשיר הזה.',"closeAlerts();show('backup')",'']);
+  else if(bd>=s.backupDays)A.push(['backup','🛡️ עברו '+bd+' ימים מהגיבוי האחרון. הגיע הזמן לגבות.',"closeAlerts();show('backup')",'']);
+  const chip=p=>'<button type="button" class="chip" onclick="closeAlerts();openProduct('+products.indexOf(p)+')">'+esc(p.name)+(num(p.qty)>0?' ('+p.qty+')':'')+'</button>';
+  const items=shopItems();const out=items.filter(x=>x.why==='נגמר').map(x=>x.p),low=items.filter(x=>x.why==='עומד להיגמר').map(x=>x.p),re=items.filter(x=>x.why==='כדאי להזמין');
+  if(out.length)A.push(['out','🔴 נגמר:<div class="chips">'+out.map(chip).join('')+'</div>',null,'red']);
+  if(low.length)A.push(['low','🟠 עומד להיגמר:<div class="chips">'+low.map(chip).join('')+'</div>',null,'orange']);
+  if(re.length){re.sort((a,b)=>a.left-b.left);A.push(['reorder','🛒 כדאי להזמין:'+re.map(x=>'<div class="wrow" onclick="closeAlerts();openProduct('+products.indexOf(x.p)+')">'+pPhoto(x.p,36)+'<div class="grow"><b>'+esc(x.p.name)+'</b><div class="hint">מוכר בערך '+x.rt.toFixed(1)+' ליום · נשארו '+x.p.qty+'</div></div><span class="pill">לקנות כ־'+x.need+'</span></div>').join(''),null,''])}
+  const slow=products.filter(p=>!p.archived&&num(p.qty)>0&&!num(p.sold)&&p.createdAt&&(Date.now()-new Date(p.createdAt).getTime())/86400000>=10);
+  if(slow.length)A.push(['slow','🐌 עוד לא נמכרו (10 ימים ויותר). כדאי לבדוק מחיר:<div class="chips">'+slow.map(chip).join('')+'</div>',null,'']);
+  const dm=dismissed(),now=Date.now();const act2=A.filter(a=>!(dm[a[0]]&&now-dm[a[0]]<SNOOZE));
+  const bc=$$('bellCount');if(bc){bc.textContent=act2.length;bc.classList.toggle('hidden',!act2.length)}
+  const sc=$$('alertSheetCount');if(sc)sc.textContent=act2.length?'('+act2.length+')':'';
+  const el=$$('alertsList');if(el)el.innerHTML=act2.length?act2.map(a=>'<div class="alertbox '+a[3]+'" data-k="'+a[0]+'"><button type="button" class="x" onclick="dismissAlert(\''+a[0]+'\')">✕</button>'+(a[2]?'<div onclick="'+a[2]+'" style="cursor:pointer">'+a[1]+'</div>':'<div>'+a[1]+'</div>')+'</div>').join(''):'<div class="empty">אין התראות 🎉</div>'}
+ function weekCompare(d){const pv=weekData(weekOffset-1);const cur=d.profit-d.other,prev=pv.profit-pv.other;if(!pv.has||prev<=0||!d.has)return'';const pct=Math.round((cur-prev)/prev*100);
+  if(pct>0&&!window.__celebrated)window.__celebrated={};if(pct>0&&!window.__celebrated[d.r.from]){window.__celebrated[d.r.from]=1;const s=getS();vib([30,60,30,60,120]);if(s.snd)play('coin',true)}
+  return '<div class="alertbox '+(pct>=0?'':'orange')+'">'+(pct>=0?'📈 הרווחת '+pct+'% יותר':'📉 הרווחת '+(-pct)+'% פחות')+' משבוע שעבר</div>'}
+ window.__v19={getS:getS,num:num,play:play,vib:vib,rates:rates,weekData:weekData,weekRange:weekRange,pByName:pByName,fmtD:function(d){return fmtD(d)},stuckList:stuckList,shopItems:shopItems,getChecks:getChecks};
  window.renderHomeAlerts=renderHomeAlerts;
 
  // ---------- summary extras ----------
@@ -1125,8 +1142,8 @@ renderTakeVisualPicker();renderEnhancementPanels();
  // ---------- weekly summary ----------
  let weekOffset=0;
  const fmtD=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
- function weekRange(){const t=new Date(dateNow()+'T12:00:00');const st=new Date(t.getTime()-t.getDay()*86400000+weekOffset*7*86400000);const en=new Date(st.getTime()+6*86400000);return{from:fmtD(st),to:fmtD(en)}}
- function weekData(){const r=weekRange(),inR=d=>d&&d>=r.from&&d<=r.to,by={};const g=n=>by[n]||(by[n]={name:n,units:0,rev:0,profit:0});let counts=0,extra=0;
+ function weekRange(off){const o=off===undefined?weekOffset:off;const t=new Date(dateNow()+'T12:00:00');const st=new Date(t.getTime()-t.getDay()*86400000+o*7*86400000);const en=new Date(st.getTime()+6*86400000);return{from:fmtD(st),to:fmtD(en)}}
+ function weekData(off){const r=weekRange(off),inR=d=>d&&d>=r.from&&d<=r.to,by={};const g=n=>by[n]||(by[n]={name:n,units:0,rev:0,profit:0});let counts=0,extra=0;
   stockCounts.forEach(c=>{if(!inR(c.date))return;counts++;(c.changes||[]).forEach(ch=>{const o=g(ch.name);o.units+=num(ch.missing);o.rev+=num(ch.revenue);o.profit+=num(ch.profit)})});
   friendDiscounts.forEach(f=>{if(!inR(f.date))return;extra++;const o=g(f.product);o.units+=num(f.qty);o.rev+=num(f.paid);o.profit+=num(f.profit)});
   products.forEach(p=>(p.saleLog||[]).forEach(x=>{if(!inR(x.d))return;extra++;const o=g(p.name);o.units+=num(x.q);o.rev+=num(x.rev);o.profit+=num(x.profit)}));
@@ -1136,8 +1153,8 @@ renderTakeVisualPicker();renderEnhancementPanels();
   return{r,by,list,rev,profit,buy,other,counts,extra,has:counts>0||extra>0}}
  window.weekShift=function(d){weekOffset=Math.min(0,weekOffset+d);renderWeeklyHub()};
  function pByName(n){return products.find(p=>String(p.name).trim().toLowerCase()===String(n).trim().toLowerCase())}
- function renderWeeklyHub(){const d=weekData();$$('weeklyRangeLabel').innerHTML='<b>'+(weekOffset===0?'השבוע':'שבוע קודם')+'</b> · '+formatDate(d.r.from)+' עד '+formatDate(d.r.to)+' <span class="hint">(ראשון–שישי)</span>';
-  $$('weeklyNote').innerHTML=d.has?'':'<div class="alertbox orange">אין נתוני מכירות בשבוע הזה. מכירות נרשמות כשעושים ספירת מלאי, אז תעשה ספירה ותחזור.</div>';
+ function renderWeeklyHub(){const d=weekData();$$('weeklyRangeLabel').innerHTML='<b>'+(weekOffset===0?'השבוע':weekOffset===-1?'שבוע קודם':'לפני '+(-weekOffset)+' שבועות')+'</b><br>יום א׳ '+formatDate(d.r.from)+'<br>עד יום ו׳ '+formatDate(fmtD(new Date(new Date(d.r.from+'T12:00:00').getTime()+5*86400000)));
+  $$('weeklyNote').innerHTML=weekCompare(d)+(d.has?'':'<div class="alertbox orange">אין נתוני מכירות בשבוע הזה. מכירות נרשמות כשעושים ספירת מלאי, אז תעשה ספירה ותחזור.</div>');
   const top=d.list.slice().sort((a,b)=>b.units-a.units)[0];const topP=d.list.filter(o=>o.profit>0).sort((a,b)=>b.profit-a.profit)[0];const net=d.profit-d.other;
   const stuck=stuckList(d);
   const B=(ico,t,sub,k)=>'<button type="button" class="metric" style="text-align:center;min-height:120px" onclick="openWeeklyDetail(\''+k+'\')"><b style="font-size:30px;display:block">'+ico+'</b><b>'+t+'</b><span class="hint">'+sub+'</span></button>';
@@ -1201,6 +1218,88 @@ renderTakeVisualPicker();renderEnhancementPanels();
  // ---------- refresh hook ----------
  const _rf=refresh;
  refresh=function(){_rf.apply(this,arguments);try{ensureDomSearch();applyDomSearch();renderHomeAlerts();renderSummaryExtras();if(!$$('invoices').classList.contains('hidden'))renderInvTotal()}catch(e){console.error('v19',e)}};
+ refresh();
+})();
+</script>
+
+<div id="alertSheet" class="alertsheet" aria-hidden="true">
+ <div class="alertsheet-head" id="alertHead"><b>🔔 התראות <span id="alertSheetCount"></span></b><button type="button" class="secondary" onclick="closeAlerts()">✕ סגור</button></div>
+ <div class="alertsheet-body">
+  <p class="hint">החלק הצידה או לחץ ✕ כדי להסתיר התראה ל־4 שעות. לחיצה על התראה לוקחת אותך אליה.</p>
+  <div id="alertsList"></div>
+  <button class="secondary" type="button" style="width:100%;margin-top:10px" onclick="closeAlerts();openShop()">🛒 רשימת קניות</button>
+ </div>
+ <div class="alertsheet-handle" id="alertHandle">⌃ החלק למעלה כדי לסגור</div>
+</div>
+<div id="shopModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card">
+ <div class="navback"><h2>🛒 רשימת קניות</h2><button class="secondary" type="button" onclick="closeShop()">סגירה</button></div>
+ <div id="shopList"></div>
+ <button class="primary" type="button" style="width:100%" onclick="shareShop()">📲 שלח בוואטסאפ</button>
+</div></div>
+<div id="cashCheckModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card">
+ <div class="navback"><h2>💵 ספירת קופה</h2><button class="secondary" type="button" onclick="closeCashCheck()">סגירה</button></div>
+ <div class="calc">בקופה צריך להיות: <b id="ccExpected"></b></div>
+ <label>כמה יש בקופה בפועל? (₪)</label><input id="ccActual" type="number" step="0.01" inputmode="decimal">
+ <div id="ccResult"></div>
+ <button class="primary" type="button" style="width:100%" onclick="saveCashCheck()">שמירת ספירת קופה</button>
+ <div id="ccHistory" class="hint"></div>
+</div></div>
+<style>
+.alertsheet{position:fixed;inset:0;z-index:5000;background:#fffdf7;transform:translateY(-105%);transition:transform .28s ease;display:flex;flex-direction:column;visibility:hidden}
+.alertsheet.open{transform:none;visibility:visible}
+.alertsheet-head{display:flex;justify-content:space-between;align-items:center;padding:14px;border-bottom:1px solid #eee;font-size:20px}
+.alertsheet-body{flex:1;overflow:auto;padding:12px}
+.alertsheet-handle{text-align:center;padding:16px;background:#f3ead2;color:#6b5400;font-weight:700}
+.alertbox{transition:transform .2s,opacity .2s}
+.pmrow{display:flex;gap:8px;align-items:center}.pmrow input{flex:1;text-align:center;font-size:20px}.pmrow .pm{width:52px;min-height:48px;font-size:26px;padding:0;border-radius:12px}
+.hint.found{margin:4px 0}
+</style>
+<script>
+// ===== v20 =====
+(function(){
+ const $=id=>document.getElementById(id);const V=window.__v19;const num=V.num;
+ // ---- alerts sheet ----
+ window.openAlerts=function(){renderHomeAlerts();const sh=$('alertSheet');sh.classList.add('open');sh.setAttribute('aria-hidden','false')};
+ window.closeAlerts=function(){const sh=$('alertSheet');sh.classList.remove('open');sh.setAttribute('aria-hidden','true')};
+ (function(){let y0=null;['alertHandle','alertHead'].forEach(id=>{const e=$(id);e.addEventListener('touchstart',ev=>{y0=ev.touches[0].clientY},{passive:true});e.addEventListener('touchend',ev=>{if(y0!==null&&ev.changedTouches[0].clientY-y0<-50)closeAlerts();y0=null},{passive:true})})})();
+ (function(){const L=$('alertsList');let x0=null,y0=null,el=null,dx=0;
+  L.addEventListener('touchstart',e=>{el=e.target.closest('.alertbox[data-k]');if(!el){return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0},{passive:true});
+  L.addEventListener('touchmove',e=>{if(!el)return;dx=e.touches[0].clientX-x0;if(Math.abs(dx)>10&&Math.abs(e.touches[0].clientY-y0)<40){el.style.transform='translateX('+dx+'px)';el.style.opacity=String(Math.max(.2,1-Math.abs(dx)/300))}},{passive:true});
+  L.addEventListener('touchend',()=>{if(!el)return;const k=el.dataset.k;if(Math.abs(dx)>90){el.style.transform='translateX('+(dx>0?400:-400)+'px)';el.style.opacity='0';const kk=k;setTimeout(()=>dismissAlert(kk),180)}else{el.style.transform='';el.style.opacity=''}el=null},{passive:true})})();
+ // ---- friend discount: panels closed until a square is pressed ----
+ const _sh=show;show=function(id,fb){_sh(id,fb);if(id==='friends'){['friendNewPanel','friendHistoryPanel'].forEach(k=>{const e=$(k);if(e)e.classList.add('hidden')})}};
+ // ---- search: robust events + result line ----
+ [['inventorySearch','inventoryList'],['productSearch','productList']].forEach(p=>{const inp=$(p[0]);if(!inp)return;['input','keyup','change','compositionend','search','paste'].forEach(ev=>inp.addEventListener(ev,()=>setTimeout(()=>refresh(),0)));const d=document.createElement('div');d.id=p[0]+'Info';d.className='hint found';inp.insertAdjacentElement('afterend',d)});
+ window.clearSearch=function(id){const e=$(id);if(e){e.value='';refresh()}};
+ function updSearchInfo(){[['inventorySearch','inventoryList'],['productSearch','productList']].forEach(p=>{const inp=$(p[0]),d=$(p[0]+'Info'),l=$(p[1]);if(!inp||!d||!l)return;const q=inp.value.trim();if(!q){d.innerHTML='';return}const n=[...l.children].filter(e=>!e.classList.contains('empty')).length;d.innerHTML=(n?(n===1?'נמצא מוצר אחד':'נמצאו '+n+' מוצרים'):'לא נמצא מוצר בשם "'+q.replace(/</g,'&lt;')+'"')+' <button type="button" class="chip" onclick="clearSearch(\''+p[0]+'\')">✕ נקה חיפוש</button>'})}
+ // ---- stock count: + / - buttons, special feedback on zero ----
+ function decorate(){const L=$('stockCountList');if(!L)return;L.querySelectorAll('input[id^="count_"]').forEach(inp=>{if(inp.parentElement.classList.contains('pmrow'))return;const w=document.createElement('div');w.className='pmrow';inp.parentNode.insertBefore(w,inp);const mk=(t,d)=>{const b=document.createElement('button');b.type='button';b.className='secondary pm';b.textContent=t;b.addEventListener('click',()=>pm(inp,d));return b};w.appendChild(mk('+',1));w.appendChild(inp);w.appendChild(mk('−',-1))})}
+ function pm(inp,d){const v=Math.max(0,Math.floor(num(inp.value))+d);inp.value=String(v);inp.dispatchEvent(new Event('input',{bubbles:true}))}
+ (function(){const L=$('stockCountList');if(!L)return;new MutationObserver(()=>decorate()).observe(L,{childList:true});decorate();
+  L.addEventListener('input',e=>{const t=e.target;if(!t.id||t.id.indexOf('count_')!==0)return;const v=num(t.value);if(t.value!==''&&v===0&&t.dataset.last!=='0'){const s=V.getS();V.vib([60,40,60,40,180]);if(s.snd)V.play('bloop',true)}t.dataset.last=String(t.value===''?'':v)})})();
+ // ---- cash check ----
+ window.openCashCheck=function(){const exp=window.__cashNow?window.__cashNow():0;$('ccExpected').textContent=money(exp);$('ccActual').value='';$('ccResult').innerHTML='';const h=V.getChecks().slice(-3).reverse();$('ccHistory').innerHTML=h.length?'ספירות אחרונות: '+h.map(c=>formatDate(c.d)+' '+c.t+' – '+(Math.abs(c.diff)<0.005?'תואם':(c.diff<0?'חסר '+money(-c.diff):'עודף '+money(c.diff)))).join(' | '):'';$('cashCheckModal').classList.remove('hidden')};
+ window.closeCashCheck=function(){$('cashCheckModal').classList.add('hidden')};
+ window.saveCashCheck=function(){const a=Number($('ccActual').value);if($('ccActual').value===''||!Number.isFinite(a)||a<0){alert('כתוב כמה כסף יש בקופה בפועל.');return}const exp=window.__cashNow?window.__cashNow():0;const diff=Number((a-exp).toFixed(2));const n=new Date();const arr=V.getChecks();arr.push({d:dateNow(),t:n.toTimeString().slice(0,5),expected:Number(exp.toFixed(2)),actual:a,diff});try{localStorage.setItem('els_cashchecks',JSON.stringify(arr))}catch(e){}
+  $('ccResult').innerHTML=Math.abs(diff)<0.005?'<div class="alertbox" style="border-color:#0a7a2f;background:#e4f6ea">✅ הקופה מדויקת!</div>':(diff<0?'<div class="alertbox red">⚠️ חסרים בקופה '+money(-diff)+'</div>':'<div class="alertbox orange">יש עודף של '+money(diff)+' בקופה</div>');save();renderHomeAlerts()};
+ // ---- shopping list ----
+ window.openShop=function(){const it=V.shopItems();$('shopList').innerHTML=it.length?it.map(x=>'<div class="wrow">'+pPhoto(x.p,40)+'<div class="grow"><b>'+esc(x.p.name)+'</b><div class="hint">'+x.why+' · במלאי '+x.p.qty+'</div></div><span class="pill">'+(x.need?'לקנות כ־'+x.need:'להשלים')+'</span></div>').join(''):'<div class="empty">אין מה לקנות כרגע 🎉</div>';$('shopModal').classList.remove('hidden')};
+ window.closeShop=function(){$('shopModal').classList.add('hidden')};
+ window.shareShop=function(){const it=V.shopItems();if(!it.length){alert('הרשימה ריקה.');return}const L=['🛒 רשימת קניות – '+formatDate(dateNow()),''];it.forEach(x=>L.push('• '+x.p.name+' – '+(x.need?'כ־'+x.need+' יח׳':'להשלים')+' ('+x.why+')'));window.open('https://wa.me/?text='+encodeURIComponent(L.join('\n')),'_blank')};
+ // ---- weekly share ----
+ window.shareWeekly=function(){const d=V.weekData(),r=d.r;const fri=V.fmtD(new Date(new Date(r.from+'T12:00:00').getTime()+5*86400000));const sold=d.list.filter(o=>o.units>0).sort((a,b)=>b.units-a.units).slice(0,3),prof=d.list.filter(o=>o.profit>0).sort((a,b)=>b.profit-a.profit).slice(0,3),stuck=V.stuckList(d).slice(0,3);
+  const L=['📊 סיכום שבועי – ELCHANAN SALE','יום א׳ '+formatDate(r.from)+' עד יום ו׳ '+formatDate(fri),'','💰 הכנסות: '+money(d.rev),'📈 רווח ממכירות: '+money(d.profit),'🧾 קניות מלאי: '+money(d.buy),'💸 הוצאות אחרות: '+money(d.other),'✅ רווח סך הכול: '+money(d.profit-d.other)];
+  if(sold.length){L.push('','🏆 הכי נמכר:');sold.forEach(o=>L.push('• '+o.name+' – '+o.units+' יח׳'))}
+  if(prof.length){L.push('','💎 הכי מרוויח:');prof.forEach(o=>L.push('• '+o.name+' – '+money(o.profit)))}
+  if(stuck.length){L.push('','🐌 תקוע:');stuck.forEach(x=>L.push('• '+x.p.name+' – נשארו '+x.p.qty))}
+  window.open('https://wa.me/?text='+encodeURIComponent(L.join('\n')),'_blank')};
+ // ---- backup share ----
+ window.shareBackup=function(){try{const keys=['els_products','els_expenses','els_purchases','els_stockcounts','els_frienddiscounts','els_bundlepromos','els_bundle_sales','els_cashout'];const data={app:'ELCHANAN SALE',backupVersion:1,createdAt:new Date().toISOString(),data:{}};for(const k of keys){const raw=localStorage.getItem(k);data.data[k]=raw===null?[]:JSON.parse(raw)}
+   const stamp=new Date().toISOString().replace(/[:.]/g,'-');const file=new File([JSON.stringify(data,null,2)],'ELCHANAN-SALE-backup-'+stamp+'.json',{type:'application/json'});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'גיבוי ELCHANAN SALE'}).then(()=>{localStorage.setItem('els_last_backup_at',new Date().toISOString());updateBackupDate();refresh()}).catch(()=>{})}
+   else{alert('המכשיר לא תומך בשיתוף קובץ. יורד גיבוי רגיל.');exportDataBackup()}}catch(e){alert('לא ניתן לשלוח גיבוי: '+e.message)}};
+ // ---- refresh hook ----
+ const _rf=refresh;refresh=function(){_rf.apply(this,arguments);try{updSearchInfo();decorate()}catch(e){console.error('v20',e)}};
  refresh();
 })();
 </script>
