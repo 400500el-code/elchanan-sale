@@ -366,9 +366,9 @@ function restoreDataBackup(input){
   refresh();alert('השחזור הושלם. הנתונים עודכנו מהמכשיר.');show('home');
  }catch(err){alert('לא ניתן לשחזר: '+err.message)}finally{input.value=''}};reader.readAsText(file);
 }
-function fuzzyNorm(x){return String(x||'').toLowerCase().replace(/[֑-ׇ"'`´׳״.,\-_/()\s]+/g,'').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ך/g,'כ').replace(/ף/g,'פ').replace(/ץ/g,'צ')}
+function fuzzyNorm(x){return String(x||'').toLowerCase().replace(/[֑-ׇ"'`´׳״.,\-_/()\s]+/g,'').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ך/g,'כ').replace(/ף/g,'פ').replace(/ץ/g,'צ').replace(/ב/g,'ו').replace(/ט/g,'ת').replace(/כ/g,'ק').replace(/א/g,'ע').replace(/(.)\1+/g,'$1')}
 function fuzzyLev1(a,b){if(a===b)return true;const la=a.length,lb=b.length;if(Math.abs(la-lb)>1)return false;let i=0,j=0,e=0;while(i<la&&j<lb){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(la>lb)i++;else if(lb>la)j++;else{i++;j++}}return e+(la-i)+(lb-j)<=1}
-function fuzzyMatch(name,q){const n=fuzzyNorm(name),k=fuzzyNorm(q);if(!k)return true;if(n.includes(k))return true;if(k.length<2)return false;let j=0;for(let i=0;i<n.length&&j<k.length;i++){if(n[i]===k[j])j++}if(j===k.length)return true;if(k.length>=3){for(let L=k.length-1;L<=k.length+1;L++){for(let st=0;st+L<=n.length;st++){if(fuzzyLev1(n.substr(st,L),k))return true}}}return false}
+function fuzzyMatch(name,q){const k=fuzzyNorm(q);if(!k)return true;const n=fuzzyNorm(name);if(n.includes(k))return true;if(k.length<2)return false;const words=String(name||'').split(/[\s,/()\-]+/).map(fuzzyNorm).filter(Boolean);for(const w of words){if(w[0]!==k[0])continue;let j=0,last=0;for(let i=0;i<w.length&&j<k.length;i++){if(w[i]===k[j]){j++;last=i}}if(j===k.length&&last<k.length+2)return true}if(k.length>=4){for(let L=k.length-1;L<=k.length+1;L++){for(let st=0;st+L<=n.length;st++){if(fuzzyLev1(n.substr(st,L),k))return true}}}return false}
 function show(id){['home','backup','add','additems','inventory','products','take','summary','invoices','expenses','bestsellers','prices','business','stockcount','editbatch'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='add'){stagedProducts=[];renderStaged();clearProductForm();$('purchaseDate').value=dateNow();$('purchaseTime').value=new Date().toTimeString().slice(0,5);$('purchasePlace').value='';$('purchaseNo').value=''}refresh();if(id==='expenses'){showExpensePanel('new');if(!$('edate').value)$('edate').value=dateNow()}if(id==='invoices')renderInvoiceHistory();const hb=$('globalHomeButton');if(hb)hb.style.display=id==='home'?'none':'block';if(id==='backup')updateBackupDate()}
 function showExpensePanel(which){$('expenseNewPanel').classList.toggle('hidden',which!=='new');$('expenseHistoryPanel').classList.toggle('hidden',which!=='history');if(which==='history')refresh()}
 function openPurchaseItems(){let date=$('purchaseDate').value,time=$('purchaseTime').value,place=$('purchasePlace').value.trim(),number=$('purchaseNo').value.trim();if(!date||!time||!place){alert('נא למלא תאריך, שעה ומקום קנייה.');return}if(!/^\d{6}$/.test(number)){alert('נא להזין מספר קנייה בן 6 ספרות.');return}if(purchases.some(b=>b.number===number)){alert('מספר הקנייה הזה כבר קיים. בחר מספר אחר.');return}editingPurchaseMode=false;editingPurchaseIndex=null;editingPurchaseOriginal=[];const title=document.querySelector('#additems h1');if(title)title.textContent='הוספת מוצרים לקנייה';const finish=document.querySelector('#additems .primary');if(finish)finish.textContent='שמירת הקנייה וסיום';$('purchaseMetaPreview').textContent='קנייה מספר '+number+' · '+formatDate(date)+' · '+time+' · '+place;stagedProducts=[];renderStaged();clearProductForm();['home','backup','add','additems','inventory','products','take','summary','invoices','expenses','bestsellers','prices','business','stockcount','editbatch'].forEach(x=>$(x).classList.toggle('hidden',x!=='additems'));}
@@ -1054,6 +1054,7 @@ renderTakeVisualPicker();renderEnhancementPanels();
 .alertbox{display:block;width:100%;text-align:right;margin:8px 0;padding:12px;border-radius:14px;border:2px solid #e0b34a;background:#fff4d6;color:#4b3a00;font-size:15px}
 .alertbox.red{border-color:#d33;background:#fde2e2;color:#7a0010}
 .alertbox.orange{border-color:#e08a2a;background:#ffe9d1;color:#5a3000}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{padding:6px 12px;border-radius:999px;border:1px solid currentColor;background:#fff;color:inherit;font-size:14px}
 .invtotal{display:block;width:100%;text-align:center;padding:18px;margin:10px 0;border-radius:18px;border:2px solid var(--gold);background:#fff9e9}
 .invtotal b{display:block;font-size:30px}
 .wrow{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid #eee}
@@ -1097,8 +1098,9 @@ renderTakeVisualPicker();renderEnhancementPanels();
   else if(bd>=s.backupDays)h+=aBox('','🛡️ עברו '+bd+' ימים מהגיבוי האחרון. הגיע הזמן לגבות.',"show('backup')");
   const act=products.filter(p=>!p.archived);
   const out=act.filter(p=>num(p.qty)<=0),low=act.filter(p=>num(p.qty)>0&&num(p.qty)<=s.lowStock);
-  if(out.length)h+=aBox('red','🔴 נגמר: '+out.map(p=>esc(p.name)).join(', '),"show('inventory')");
-  if(low.length)h+=aBox('orange','🟠 עומד להיגמר: '+low.map(p=>esc(p.name)+' ('+p.qty+')').join(', '),"show('inventory')");
+  const chip=p=>'<button type="button" class="chip" onclick="openProduct('+products.indexOf(p)+')">'+esc(p.name)+(num(p.qty)>0?' ('+p.qty+')':'')+'</button>';
+  if(out.length)h+='<div class="alertbox red">🔴 נגמר:<div class="chips">'+out.map(chip).join('')+'</div></div>';
+  if(low.length)h+='<div class="alertbox orange">🟠 עומד להיגמר:<div class="chips">'+low.map(chip).join('')+'</div></div>';
   const r=rates();const sug=[];act.forEach(p=>{const rt=r[p.name];if(!rt||rt<0.05)return;const left=num(p.qty)/rt;if(left<=7){sug.push({p,rt,left,need:Math.max(1,Math.ceil(rt*7-num(p.qty)))})}});
   if(sug.length){sug.sort((a,b)=>a.left-b.left);h+='<details class="alertbox"><summary>🛒 כדאי להזמין ('+sug.length+')</summary>'+sug.map(x=>'<div class="wrow">'+pPhoto(x.p,36)+'<div class="grow"><b>'+esc(x.p.name)+'</b><div class="hint">מוכר בערך '+x.rt.toFixed(1)+' ליום · נשארו '+x.p.qty+' · '+(x.left<1?'נגמר היום־מחר':'מספיק לעוד כ־'+Math.round(x.left)+' ימים')+'</div></div><span class="pill">לקנות כ־'+x.need+'</span></div>').join('')+'<div class="hint">ההצעה מחושבת לפי מה שנמכר בין הספירות, לשבוע קדימה.</div></details>'}
   el.innerHTML=h}
@@ -1152,7 +1154,7 @@ renderTakeVisualPicker();renderEnhancementPanels();
  // ---------- show wrapper for new screens ----------
  const NEW=['settings','weekly','weeklyDetail'];
  const _show=show;
- show=function(id,fromBack){if(id==='add'){window.__copyFrom=null;const ci=$$('copyInfo');if(ci)ci.textContent=''}_show(id,fromBack);NEW.forEach(x=>$$(x).classList.toggle('hidden',x!==id));if(id==='settings')fillSettings();if(id==='weekly'){if(!fromBack)weekOffset=0;renderWeeklyHub()}if(id==='home')renderHomeAlerts()};
+ show=function(id,fromBack){['inventorySearch','productSearch','purchasePickerSearch','ds_takeVisualPicker','ds_friendVisualPicker','ds_stockCountList'].forEach(k=>{const e=$$(k);if(e)e.value=''});if(id==='add'){window.__copyFrom=null;const ci=$$('copyInfo');if(ci)ci.textContent=''}_show(id,fromBack);NEW.forEach(x=>$$(x).classList.toggle('hidden',x!==id));if(id==='settings')fillSettings();if(id==='weekly'){if(!fromBack)weekOffset=0;renderWeeklyHub()}if(id==='home')renderHomeAlerts()};
 
  // ---------- price change protection ----------
  const _spd=saveProductDetails;
@@ -1192,9 +1194,13 @@ renderTakeVisualPicker();renderEnhancementPanels();
  openPurchaseItems=function(){const src=window.__copyFrom;_opi.apply(this,arguments);if(!src||$$('additems').classList.contains('hidden'))return;
   stagedProducts=(src.lines||[]).map(l=>{const p=pByName(l.name);return{name:l.name,cost:num(l.cost),qty:num(l.qty),sell:num(p?p.sell:l.sell),totalCost:Number((num(l.cost)*num(l.qty)).toFixed(2)),photo:p?(p.photo||null):null,mergeExisting:p?p.name:null}});window.__copyFrom=null;renderStaged();try{renderStagedPanel()}catch(e){}};
 
+ // ---------- search bars for pickers (DOM based) ----------
+ const DS=[['takeVisualPicker','חיפוש מוצר...'],['friendVisualPicker','חיפוש מוצר...'],['stockCountList','חיפוש מוצר לספירה...']];
+ function applyDomSearch(){DS.forEach(d=>{const c=$$(d[0]);if(!c)return;const i=$$('ds_'+d[0]);const q=i?i.value:'';[...c.children].forEach(ch=>{const nm=ch.querySelector('strong,b,.itemname');ch.style.display=(!q||fuzzyMatch((nm||ch).textContent,q))?'':'none'})})}
+ function ensureDomSearch(){DS.forEach(d=>{const c=$$(d[0]);if(!c||$$('ds_'+d[0]))return;const w=document.createElement('div');w.className='searchbar';w.innerHTML='<span>🔍</span><input id="ds_'+d[0]+'" type="search" placeholder="'+d[1]+'">';c.parentNode.insertBefore(w,c);w.querySelector('input').addEventListener('input',applyDomSearch)})}
  // ---------- refresh hook ----------
  const _rf=refresh;
- refresh=function(){_rf.apply(this,arguments);try{renderHomeAlerts();renderSummaryExtras();if(!$$('invoices').classList.contains('hidden'))renderInvTotal()}catch(e){console.error('v19',e)}};
+ refresh=function(){_rf.apply(this,arguments);try{ensureDomSearch();applyDomSearch();renderHomeAlerts();renderSummaryExtras();if(!$$('invoices').classList.contains('hidden'))renderInvTotal()}catch(e){console.error('v19',e)}};
  refresh();
 })();
 </script>
