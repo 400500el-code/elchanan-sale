@@ -51,7 +51,7 @@ label{display:block;font-size:13px;color:#514b40;margin:12px 0 6px}input{width:1
 </header>
 <main>
 <section id="home">
-  <h1>ניהול המכירה שלי</h1><p class="sub">כל מה שצריך לניהול הקיוסק – פשוט וברור</p><div style="display:flex"><button type="button" class="bell" onclick="openAlerts()" aria-label="התראות">🔔<span id="bellCount" class="bellcount hidden"></span></button></div>
+  <h1>ניהול המכירה שלי</h1><p class="sub">כל מה שצריך לניהול הקיוסק – פשוט וברור</p><button type="button" class="bell" onclick="openAlerts()" aria-label="התראות">🔔<span id="bellCount" class="bellcount hidden"></span></button>
   <div class="grid">
     <button class="action" onclick="show('add')"><span class="ico">➕</span><strong>הוספת מלאי</strong><small>רישום קנייה חדשה</small></button>
     <button class="action" onclick="show('inventory')"><span class="ico">🛒</span><strong>מוצרים בקיוסק</strong><small>המוצרים, הכמויות והרווח הצפוי</small></button>
@@ -91,6 +91,7 @@ label{display:block;font-size:13px;color:#514b40;margin:12px 0 6px}input{width:1
       <div><label>מאיפה קנית? (חנות / ספק)</label><input id="purchasePlace" placeholder="לדוגמה: בום"></div>
       <div><label>מספר קנייה (6 ספרות)</label><input id="purchaseNo" inputmode="numeric" maxlength="6" placeholder="123456"></div>
     </div>
+    <div><label>הערת קנייה (לא חובה)</label><input id="purchaseNote" placeholder="לדוגמה: מבצע, נקנה עם דוד"></div>
     <div class="hint">קודם שומרים את פרטי הקנייה. במסך הבא מוסיפים את המוצרים ששייכים לקנייה הזאת.</div>
     <button class="secondary" type="button" style="width:100%;margin-bottom:8px" onclick="copyLastPurchase()">📋 העתק קנייה קודמת</button><div id="copyInfo" class="hint"></div><button class="primary" onclick="openPurchaseItems()">אישור ופתיחת פריטי הקנייה ←</button>
   </div>
@@ -102,7 +103,9 @@ label{display:block;font-size:13px;color:#514b40;margin:12px 0 6px}input{width:1
   <div class="section">
     <div class="hint" id="purchaseMetaPreview"></div>
     <h2>שלב 2: המוצרים שקנית</h2>
-    <h3>איך תרצה להוסיף מוצר?</h3><div class="action-row-list" style="margin:10px 0"><button class="action action-row" type="button" onclick="openPurchasePicker()"><span class="ico">📦</span><span class="action-row-copy"><strong>הוספת מוצר קיים</strong><small>בחירה מהמוצרים שכבר נמצאים במלאי</small></span><span class="action-row-arrow">←</span></button><button class="action action-row" type="button" onclick="newPurchaseProduct()"><span class="ico">➕</span><span class="action-row-copy"><strong>הוספת מוצר חדש</strong><small>רישום מוצר שעדיין לא קיים במערכת</small></span><span class="action-row-arrow">←</span></button></div><label>שם המוצר שנבחר</label><div class="row"><input id="pname" placeholder="בחר מוצר קיים או הוסף חדש" readonly onclick="openPurchasePicker()"><button class="secondary" type="button" onclick="openPurchasePicker()">בחירת מוצר</button></div><div id="purchaseProductPhotoPreview" class="hint"></div><div class="hint">בחירת מוצר קיים שומרת על אותו מוצר ומעדכנת את הכמות הכוללת במלאי.</div>
+    <div class="calc" id="pTotalTop" style="font-size:17px;text-align:center">סכום הקנייה עד עכשיו: <b>₪0</b></div>
+    <h3>איך תרצה להוסיף מוצר?</h3><div class="cards" style="grid-template-columns:1fr 1fr"><button class="metric" type="button" onclick="openPurchasePicker()" style="text-align:center;min-height:110px"><b style="font-size:30px;display:block">📦</b><b>הוספת מוצר קיים</b></button><button class="metric" type="button" onclick="newPurchaseProduct()" style="text-align:center;min-height:110px"><b style="font-size:30px;display:block">➕</b><b>הוספת מוצר חדש</b></button></div>
+    <div id="pForm" class="hidden"><label>שם המוצר שנבחר</label><div class="row"><input id="pname" placeholder="בחר מוצר קיים או הוסף חדש" readonly onclick="openPurchasePicker()"><button class="secondary" type="button" onclick="openPurchasePicker()">בחירת מוצר</button></div><div id="purchaseProductPhotoPreview" class="hint"></div><div class="hint">בחירת מוצר קיים שומרת על אותו מוצר ומעדכנת את הכמות הכוללת במלאי.</div>
     <div class="row">
       <div><label>איך להזין את עלות הקנייה?</label><select id="costMode"><option value="unit">מחיר קנייה ליחידה</option><option value="total">מחיר כולל לכל הכמות</option></select></div>
       <div><label>כמות שקנית</label><input id="qty" type="number" min="1" step="1" inputmode="numeric" placeholder="לדוגמה: 4"></div>
@@ -113,8 +116,11 @@ label{display:block;font-size:13px;color:#514b40;margin:12px 0 6px}input{width:1
     <div class="section" style="margin-top:12px;border:1px solid #d9c28c"><h3>🏷️ הגדרת מבצע (לא חובה)</h3><label style="display:flex;align-items:center;gap:8px"><input id="promoEnabled" type="checkbox" onchange="togglePromoFields()" style="width:auto"> להפעיל מבצע למוצר הזה</label><div id="promoFields" class="hidden"><div class="row"><div><label>כמה יחידות במבצע?</label><input id="promoQty" type="number" min="1" step="1" inputmode="numeric" placeholder="לדוגמה: 3"></div><div><label>מחיר כולל למבצע (₪)</label><input id="promoPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לדוגמה: 1"></div></div><div class="calc" id="promoPreview">הזן כמות ומחיר מבצע כדי לראות את הרווח הצפוי מכל המלאי.</div></div><small class="hint">אתה קובע בעצמך את הכמות ואת המחיר. ללא מבצע, המכירה נשארת לפי מחיר היחידה הרגיל.</small></div>
     <div class="hint">במצב ״מחיר כולל לכל הכמות״: למשל 4 יחידות שעלו יחד 12 ₪ – כתוב 12 בשדה העלות. האפליקציה תחלק אוטומטית ל־4.</div>
     <div class="calc" id="preview">כאן יוצגו מיד מחיר הקנייה ליחידה, מחיר המכירה, הרווח ליחידה והרווח מכל הכמות – עוד לפני שמירה.</div>
-    <button class="secondary" type="button" style="width:100%;margin:12px 0" onclick="openStagedPanel()">🧺 המוצרים שהוספתי למלאי (<span id="stagedCount">0</span>)</button><div id="stagedList" class="hint"></div>
-    <button class="secondary" style="width:100%;margin-top:12px" onclick="stageProduct()">＋ הוספת מוצר לרשימה</button>
+    <label>סוג המוצר (לסידור הרשימה)</label><select id="pTypeSel"></select>
+    <button class="addbtn" type="button" style="margin-top:10px" onclick="stageProduct()">＋ הוספה לקנייה</button></div>
+    <button class="secondary" type="button" style="width:100%;margin:14px 0 6px" onclick="pToggleStaged()" id="pStagedBar">🧺 המוצרים שהוספתי (<span id="stagedCount">0</span>) · ₪0</button><div id="stagedList" class="hint"></div>
+    <div id="pStagedInline" class="hidden"></div>
+    <div class="calc" id="pTotalBottom" style="font-size:17px;text-align:center">סכום הקנייה: <b>₪0</b></div>
     <button class="primary" onclick="saveStagedProducts()">שמירת הקנייה וסיום</button>
   </div>
 </section>
@@ -157,15 +163,15 @@ label{display:block;font-size:13px;color:#514b40;margin:12px 0 6px}input{width:1
   <p class="sub">כאן רואים בקלות כמה כסף יש לך. לחץ על קובייה כדי לראות מאיפה המספר בא.</p>
   <div class="cards">
     <button class="metric cash-main" type="button" onclick="openCashDetail()"><small>💵 בקופה צריך להיות</small><b id="sCashNow">₪0</b><span class="hint" id="sCashHint">הכסף שנכנס ממכירות פחות מה שהוצאתי מהקופה</span></button>
-    <button class="metric" type="button" onclick="openCashOutPanel()"><small>💸 הוצאתי מהקופה</small><b id="sCashOutTotal">₪0</b><span class="hint">לחץ כדי לרשום הוצאה ולראות את הרשימה</span></button>
+    <button class="metric" type="button" onclick="openCashOutPanel()"><small>💸 הוצאתי מהקופה</small><b id="sCashOutTotal">₪0</b><span class="hint">ביט, העברה, לקחתי לעצמי ועוד ←</span></button>
     <button class="metric" type="button" onclick="openFinanceDetail('revenue')"><small>כמה כסף נכנס ממכירות</small><b id="sRevenue">₪0</b><span class="hint">לצפייה בפירוט ←</span></button>
-    <button class="metric" type="button" onclick="openFinanceDetail('cost')"><small>כמה עלו לי המוצרים שנמכרו</small><b id="sCostSold">₪0</b><span class="hint">לצפייה בפירוט ←</span></button>
-    <button class="metric" type="button" onclick="openFinanceDetail('expenses')"><small>כמה הוצאתי על ציוד והוצאות אחרות</small><b id="sExpenses">₪0</b><span class="hint">לצפייה בפירוט ←</span></button>
     <button class="metric" type="button" onclick="openFinanceDetail('net')"><small>כמה הרווחתי</small><b id="sNet">₪0</b><span class="hint">אחרי הוצאות ומה שלקחתי לעצמי ←</span></button>
-    <div class="metric"><small>כמה מלאי נשאר לי (במחיר שקניתי)</small><b id="invStockCostSummary">₪0</b></div>
-    <div class="metric"><small>כמה אקבל אם אמכור את כל המלאי</small><b id="homeAllFutureRevenue">₪0</b><span class="hint" id="sShelfProfit"></span></div><button class="metric" type="button" onclick="show('invoices')"><small>כמה הוצאתי על קניות מלאי</small><b id="sPurchTotal">₪0</b><span class="hint" id="sPurchCount"></span></button><div class="metric"><small id="sRecoverLabel">כמה נשאר להחזיר מהקניות</small><b id="sRecover">₪0</b><span class="hint" id="sRecoverHint"></span></div>
+    <button class="metric" type="button" onclick="openPocketDetail()"><small>🪙 כסף שלי שעדיין בעסק</small><b id="sPocket">₪0</b><span class="hint" id="sPocketHint"></span></button>
+    <button class="metric" type="button" onclick="openStockDetail()"><small>📦 המלאי שעל המדף</small><b id="invStockCostSummary">₪0</b><span class="hint" id="sShelfProfit"></span></button>
+    <button class="metric" type="button" onclick="openFinanceDetail('expenses')"><small>כמה הוצאתי על ציוד והוצאות אחרות</small><b id="sExpenses">₪0</b><span class="hint">לצפייה בפירוט ←</span></button>
   </div>
   <div class="hidden" aria-hidden="true">
+    <b id="sCostSold"></b><b id="homeAllFutureRevenue"></b><b id="sPurchTotal"></b><span id="sPurchCount"></span><span id="sRecoverLabel"></span><b id="sRecover"></b><span id="sRecoverHint"></span>
     <span id="cashPositionNow"></span><div id="cashPositionBreakdown"></div><div id="purchaseHistory"></div>
     <span id="homeAllCost"></span><span id="homeAllActualRevenue"></span><span id="homeAllGross"></span><span id="sPersonal"></span><span id="homeAllFutureProfit"></span><span id="homeAllNet"></span>
     <span id="sInvest"></span><span id="sCashExpected"></span><span id="sProfit"></span><span id="sRealized"></span><span id="sCount"></span><span id="sTodaySpent"></span><span id="sTodayProfit"></span><span id="sTodayUnits"></span>
@@ -240,7 +246,7 @@ label{display:block;font-size:13px;color:#514b40;margin:12px 0 6px}input{width:1
     <label>להזכיר ספירת מלאי אחרי כמה ימים?</label><input type="number" id="setCountDays" min="1" max="30" onchange="saveSettings()">
     <label>להזכיר גיבוי אחרי כמה ימים?</label><input type="number" id="setBackupDays" min="1" max="60" onchange="saveSettings()">
     <label>להתריע שמוצר עומד להיגמר כשנשארו עד כמה יחידות?</label><input type="number" id="setLow" min="0" max="50" onchange="saveSettings()">
-    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v20</div>
+    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21</div>
   </div>
 </section>
 
@@ -329,7 +335,7 @@ function exportDataBackup(){
       if(!Array.isArray(data.data[key])) throw new Error('מבנה נתונים לא תקין: '+key);
     }
     const counts={products:data.data.els_products.length,expenses:data.data.els_expenses.length,purchases:data.data.els_purchases.length,stockCounts:data.data.els_stockcounts.length};
-    data.counts=counts;
+    data.counts=counts;try{data.extra=window.__extraBackup()}catch(e){}
     const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
@@ -362,6 +368,7 @@ function restoreDataBackup(input){
   for(const k of keys){if((k==='els_frienddiscounts'||k==='els_bundlepromos'||k==='els_bundle_sales'||k==='els_cashout')&&backup.data[k]===undefined)backup.data[k]=[];if(!Array.isArray(backup.data[k]))throw new Error('חסר מידע תקין בקובץ: '+k);}
   if(!confirm(`לשחזר גיבוי מתאריך ${backup.createdAt||'לא ידוע'}? הפעולה תחליף את הנתונים הנוכחיים במכשיר הזה.`))return;
   const previous={};for(const k of keys)previous[k]=localStorage.getItem(k);try{for(const k of keys)localStorage.setItem(k,JSON.stringify(backup.data[k]));}catch(writeError){for(const k of keys){try{if(previous[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,previous[k]);}catch(rollbackError){}}throw writeError;}
+  try{window.__extraRestore(backup.extra)}catch(e){}
   products=backup.data.els_products;expenses=backup.data.els_expenses;purchases=backup.data.els_purchases;stockCounts=backup.data.els_stockcounts;window.bundlePromos=backup.data.els_bundlepromos||[];window.bundleSales=backup.data.els_bundle_sales||[];
   refresh();alert('השחזור הושלם. הנתונים עודכנו מהמכשיר.');show('home');
  }catch(err){alert('לא ניתן לשחזר: '+err.message)}finally{input.value=''}};reader.readAsText(file);
@@ -464,7 +471,7 @@ function editPurchase(i){
  editingPurchaseOriginal=(b.lines||[]).map(x=>({...x}));
  stagedProducts=(b.lines||[]).map(x=>({...x,totalCost:Number(x.qty||0)*Number(x.cost||0),mergeExisting:x.name}));
  $('purchaseMetaPreview').innerHTML=`<b>עריכת מלאי · קנייה מספר ${esc(b.number)}</b> · ${formatDate(b.date)} · ${esc(b.place||'')}<br>אפשר להוסיף מוצרים, לשנות כמויות ומחירים או להסיר מוצר מהקנייה.`;
- $('purchaseDate').value=b.date||dateNow();$('purchaseTime').value=b.time||'12:00';$('purchasePlace').value=b.place||'';$('purchaseNo').value=b.number||'';
+ $('purchaseDate').value=b.date||dateNow();$('purchaseTime').value=b.time||'12:00';$('purchasePlace').value=b.place||'';$('purchaseNo').value=b.number||'';if($('purchaseNote'))$('purchaseNote').value=b.note||'';
  renderStaged();clearProductForm();
  ['home','backup','add','additems','inventory','products','take','summary','invoices','expenses','bestsellers','prices','business','stockcount','editbatch'].forEach(x=>$(x).classList.toggle('hidden',x!=='additems'));
  const title=document.querySelector('#additems h1');if(title)title.textContent='עריכת מלאי – פרטי הקנייה';
@@ -654,7 +661,7 @@ function saveEditedInventoryBatch(){
   if(n){p.sell=Number(n.sell);p.promoEnabled=!!n.promoEnabled;p.promoQty=n.promoEnabled?Number(n.promoQty)||0:0;p.promoPrice=n.promoEnabled?Number(n.promoPrice)||0:0;}
  }
  for(const [k,n] of newMap){if(oldMap.has(k))continue;let p=products.find(x=>key(x)===k);if(!p){p={name:n.name,qty:0,cost:n.cost,sell:n.sell,sold:0,soldRevenue:0,taken:0,realized:0,createdAt:new Date().toISOString()};products.push(p)}p.archived=false;p.promoEnabled=!!n.promoEnabled;p.promoQty=n.promoEnabled?Number(n.promoQty)||0:0;p.promoPrice=n.promoEnabled?Number(n.promoPrice)||0:0;const q=Math.max(0,Number(p.qty)||0),add=n.qty;p.cost=Number((((Number(p.cost)||0)*q+n.cost*add)/(q+add)).toFixed(8));p.qty=q+add;p.sell=n.sell;}
- b.date=date;b.time=time;b.place=place;b.number=number;b.lines=next.map(x=>({...x,totalCost:Number((x.qty*x.cost).toFixed(2))}));b.total=Number(next.reduce((a,x)=>a+x.qty*x.cost,0).toFixed(2));b.forecastRevenue=Number(next.reduce((a,x)=>a+(x.promoEnabled?Math.floor(x.qty/x.promoQty)*x.promoPrice+(x.qty%x.promoQty)*x.sell:x.qty*x.sell),0).toFixed(2));b.forecastProfit=Number((b.forecastRevenue-b.total).toFixed(2));
+ b.date=date;b.time=time;b.place=place;b.number=number;b.note=($('purchaseNote')?$('purchaseNote').value.trim():(b.note||''));b.lines=next.map(x=>({...x,totalCost:Number((x.qty*x.cost).toFixed(2))}));b.total=Number(next.reduce((a,x)=>a+x.qty*x.cost,0).toFixed(2));b.forecastRevenue=Number(next.reduce((a,x)=>a+(x.promoEnabled?Math.floor(x.qty/x.promoQty)*x.promoPrice+(x.qty%x.promoQty)*x.sell:x.qty*x.sell),0).toFixed(2));b.forecastProfit=Number((b.forecastRevenue-b.total).toFixed(2));
  expenses=expenses.filter(e=>!(e.category==='purchase'&&String(e.name).includes(String(editingPurchaseOriginalNumber||number))));expenses.push({name:'קניית מלאי — קנייה מספר '+number,amount:b.total,date,category:'purchase'});
  editingPurchaseMode=false;editingPurchaseIndex=null;editingPurchaseOriginal=[];editingPurchaseOriginalNumber=null;stagedProducts=[];save();clearProductForm();renderStaged();const title=document.querySelector('#additems h1');if(title)title.textContent='הוספת מוצרים לקנייה';const finish=document.querySelector('#additems .primary');if(finish)finish.textContent='שמירת הקנייה וסיום';alert('עריכת המלאי נשמרה. הכמויות והסיכומים עודכנו.');show('summary');
 }
@@ -680,7 +687,7 @@ function saveStagedProducts(){
    const finalSell=Number(savedProduct.sell||sell);
    const lineTotal=Number((cost*qty).toFixed(2));batchTotal+=lineTotal;forecastRevenue+=finalSell*qty;forecastProfit+=finalSell*qty-lineTotal;return{name,cost,qty,sell:finalSell,totalCost:lineTotal};
  });
- purchases.push({date,time,place,number,lines,total:batchTotal,forecastRevenue,forecastProfit});
+ purchases.push({date,time,place,number,lines,total:batchTotal,forecastRevenue,forecastProfit,note:($('purchaseNote')?$('purchaseNote').value.trim():'')});
  expenses.push({name:'קניית מלאי — קנייה מספר '+number,amount:batchTotal,date,category:'purchase'});
  stagedProducts=[];save();clearProductForm();renderStaged();alert(`הקנייה נשמרה בהצלחה!\n${stockChanges.join('\n')}\n\nסך הקנייה: ${money(batchTotal)}\nהכנסה צפויה: ${money(forecastRevenue)}\nרווח צפוי: ${money(forecastProfit)}`);show('summary');
 }
@@ -764,7 +771,7 @@ function renderInvoiceHistory(){
 }
 function hebGem(n){const o=['','א','ב','ג','ד','ה','ו','ז','ח','ט'],t=['','י','כ','ל'];let x=n===15?'טו':n===16?'טז':t[Math.floor(n/10)]+o[n%10];return x.length>1?x.slice(0,-1)+'״'+x.slice(-1):x+'׳'}
 function hebDate(s){try{const [y,m,d]=s.split('-').map(Number);const f=new Intl.DateTimeFormat('he-u-ca-hebrew',{day:'numeric',month:'long'}).format(new Date(y,m-1,d,12));return f.replace(/^(\d+)/,(a,n)=>hebGem(Number(n)))}catch(e){return ''}}
-function formatDate(s){if(!s)return'';let [y,m,d]=s.split('-');const h=hebDate(s);return `${d}.${m}.${y}`+(h?' · '+h:'')}
+function formatDate(s){if(!s)return'';let [y,m,d]=s.split('-');const h=hebDate(s);let w='';try{w='יום '+['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'][new Date(Number(y),Number(m)-1,Number(d),12).getDay()]}catch(e){}return (w?w+' · ':'')+`${d}.${m}.${y}`+(h?' · '+h:'')}
 refresh();updateBackupDate();
 $('purchasePickerSearch')?.addEventListener('input',renderPurchasePicker);
 ["inventorySearch","productSearch"].forEach(id=>$(id)?.addEventListener("input",refresh));
@@ -941,15 +948,28 @@ renderTakeVisualPicker();renderEnhancementPanels();
 .bottom-back button{display:block;width:100%;max-width:340px;margin:0 auto;min-height:44px;font-size:15px}
 </style>
 <div id="cashOutModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card">
- <div class="navback"><h2>💸 הוצאתי מהקופה</h2><button class="secondary" type="button" onclick="closeCashOutPanel()">סגירה</button></div>
- <div class="section"><h3>רשום כסף שיצא מהקופה</h3>
-  <label>כמה כסף הוצאת? (₪)</label><input id="cashOutAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לדוגמה: 100">
-  <label>בשביל מה?</label><input id="cashOutReason" placeholder="לדוגמה: שקיות, לקחתי לעצמי">
-  <label style="display:flex;gap:10px;align-items:flex-start"><input id="cashOutBusiness" type="checkbox" style="width:auto;margin-top:4px"><span>זו הוצאה של העסק (שקיות, ציוד...). תוריד אותה גם מהרווח.</span></label>
-  <button class="primary" type="button" style="width:100%" onclick="saveCashOut()">שמירה</button></div>
- <div class="calc" id="cashOutSummary"></div>
- <h3>מה הוצאתי מהקופה</h3><div id="cashOutList"></div>
-</div></div>
+  <div class="navback"><h2>💸 הוצאתי מהקופה</h2><button class="secondary" type="button" onclick="closeCashOutPanel()">סגירה</button></div>
+  <div class="calc" id="coSummary"></div>
+  <div class="cards" style="grid-template-columns:1fr 1fr"><button class="metric" type="button" onclick="coShow('new')" style="text-align:center;min-height:110px"><b style="font-size:30px;display:block">➕</b><b>הוצאה חדשה</b></button><button class="metric" type="button" onclick="coShow('hist')" style="text-align:center;min-height:110px"><b style="font-size:30px;display:block">📋</b><b>הוצאות שכבר יצאו</b></button></div>
+  <div id="coNew" class="section hidden"><h3>איזה סוג?</h3>
+   <div class="cards" style="grid-template-columns:1fr 1fr" id="coTypes"><button class="metric" type="button" id="coT_bit" onclick="coPick('bit')" style="text-align:center;min-height:96px"><b style="font-size:28px;display:block">💳</b><b>ביט</b></button><button class="metric" type="button" id="coT_transfer" onclick="coPick('transfer')" style="text-align:center;min-height:96px"><b style="font-size:28px;display:block">🏦</b><b>העברה בנקאית</b></button><button class="metric" type="button" id="coT_self" onclick="coPick('self')" style="text-align:center;min-height:96px"><b style="font-size:28px;display:block">🙋</b><b>לקחתי לעצמי</b></button><button class="metric" type="button" id="coT_other" onclick="coPick('other')" style="text-align:center;min-height:96px"><b style="font-size:28px;display:block">📝</b><b>הוצאה אחרת</b></button></div>
+   <div id="coForm" class="hidden"><h3 id="coFormTitle"></h3><div class="hint" id="coFormHint"></div>
+    <label>כמה כסף יצא מהקופה? (₪)</label><input id="coAmount" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לדוגמה: 30">
+    <label id="coReasonLabel">הערה (לא חובה)</label><input id="coReason" placeholder="">
+    <button class="primary" type="button" style="width:100%" onclick="coSave()">שמירה</button></div>
+  </div>
+  <div id="coHist" class="section hidden"><h3>מה יצא מהקופה</h3><div id="coTotals"></div>
+   <button class="secondary" type="button" style="width:100%;margin-top:10px" onclick="coToggleDetail()">📄 פירוט ההוצאות</button>
+   <div id="coDetail" class="hidden"><button class="secondary" type="button" style="width:100%;margin:10px 0" id="coSortBtn" onclick="coSort()">מהחדש לישן ↓</button><div id="coList"></div></div>
+  </div>
+ </div></div>
+<div id="coEditModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card">
+  <div class="navback"><h2>✏️ עריכת הוצאה</h2><button class="secondary" type="button" onclick="coEditClose()">סגירה</button></div>
+  <label>סוג</label><select id="coEType"><option value="bit">💳 ביט</option><option value="transfer">🏦 העברה בנקאית</option><option value="self">🙋 לקחתי לעצמי</option><option value="other">📝 הוצאה אחרת</option></select>
+  <label>סכום (₪)</label><input id="coEAmount" type="number" min="0" step="0.01" inputmode="decimal">
+  <label>הערה</label><input id="coEReason">
+  <button class="primary" type="button" style="width:100%" onclick="coEditSave()">שמירת שינויים</button>
+ </div></div>
 <script>
 // v18: cash cube, money taken out of the till, photos everywhere, back buttons at the bottom.
 (function(){
@@ -1294,13 +1314,218 @@ renderTakeVisualPicker();renderEnhancementPanels();
   if(stuck.length){L.push('','🐌 תקוע:');stuck.forEach(x=>L.push('• '+x.p.name+' – נשארו '+x.p.qty))}
   window.open('https://wa.me/?text='+encodeURIComponent(L.join('\n')),'_blank')};
  // ---- backup share ----
- window.shareBackup=function(){try{const keys=['els_products','els_expenses','els_purchases','els_stockcounts','els_frienddiscounts','els_bundlepromos','els_bundle_sales','els_cashout'];const data={app:'ELCHANAN SALE',backupVersion:1,createdAt:new Date().toISOString(),data:{}};for(const k of keys){const raw=localStorage.getItem(k);data.data[k]=raw===null?[]:JSON.parse(raw)}
+ window.shareBackup=function(){try{const keys=['els_products','els_expenses','els_purchases','els_stockcounts','els_frienddiscounts','els_bundlepromos','els_bundle_sales','els_cashout'];const data={app:'ELCHANAN SALE',backupVersion:1,createdAt:new Date().toISOString(),data:{}};for(const k of keys){const raw=localStorage.getItem(k);data.data[k]=raw===null?[]:JSON.parse(raw)}try{data.extra=window.__extraBackup()}catch(e){}
    const stamp=new Date().toISOString().replace(/[:.]/g,'-');const file=new File([JSON.stringify(data,null,2)],'ELCHANAN-SALE-backup-'+stamp+'.json',{type:'application/json'});
    if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'גיבוי ELCHANAN SALE'}).then(()=>{localStorage.setItem('els_last_backup_at',new Date().toISOString());updateBackupDate();refresh()}).catch(()=>{})}
    else{alert('המכשיר לא תומך בשיתוף קובץ. יורד גיבוי רגיל.');exportDataBackup()}}catch(e){alert('לא ניתן לשלוח גיבוי: '+e.message)}};
  // ---- refresh hook ----
  const _rf=refresh;refresh=function(){_rf.apply(this,arguments);try{updSearchInfo();decorate()}catch(e){console.error('v20',e)}};
  refresh();
+})();
+</script>
+
+<style id="v21css">
+#home{position:relative}
+#home .bell{position:absolute;top:-6px;left:2px;margin:0;width:42px;height:42px;min-height:42px;font-size:22px;border-radius:12px;z-index:3}
+#home .bellcount{top:-7px;left:-7px}
+#pStagedInline .wrow{padding:8px 4px}
+#pStagedInline .grow{flex:1;min-width:0}
+.coRow{display:flex;gap:8px;margin-top:8px}.coRow button{flex:1}
+#pForm{margin-top:10px}
+.addbtn{width:100%;background:linear-gradient(135deg,#c99b42,#9b6b1b);color:white;box-shadow:0 3px 8px #8a611b30}
+</style>
+<div id="pEditModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card">
+  <div class="navback"><h2 id="pEditTitle">עריכת מוצר בקנייה</h2><button class="secondary" type="button" onclick="pEditClose()">סגירה</button></div>
+  <label>כמות</label><input id="pEQty" type="number" min="1" step="1" inputmode="numeric">
+  <label>מחיר קנייה ליחידה (₪)</label><input id="pECost" type="number" min="0" step="0.01" inputmode="decimal">
+  <label>מחיר מכירה ליחידה (₪)</label><input id="pESell" type="number" min="0" step="0.01" inputmode="decimal">
+  <button class="primary" type="button" style="width:100%" onclick="pEditSave()">שמירת שינויים</button>
+</div></div>
+<div id="bkNag" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card" style="text-align:center">
+  <h2>💾 הגיע הזמן לגיבוי</h2><p id="bkNagTxt" class="hint"></p>
+  <button class="primary" type="button" style="width:100%" onclick="bkNagNow()">גיבוי ושיתוף עכשיו</button>
+  <button class="secondary" type="button" style="width:100%;margin-top:8px" onclick="bkNagLater()">אחר כך</button>
+</div></div>
+<script>
+// v21
+(function(){
+ const g=id=>document.getElementById(id);
+ const num=v=>Number(v)||0;
+ const CASH_KEY='els_cashout';
+ const readCash=()=>{try{const v=JSON.parse(localStorage.getItem(CASH_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
+ const writeCash=a=>{try{localStorage.setItem(CASH_KEY,JSON.stringify(a))}catch(e){alert('לא הצלחתי לשמור. נסה ליצור גיבוי ולפנות מקום בטלפון.');throw e}};
+ const TYPES={bit:{i:'💳',n:'ביט'},transfer:{i:'🏦',n:'העברה בנקאית'},self:{i:'🙋',n:'לקחתי לעצמי'},other:{i:'📝',n:'הוצאה אחרת'}};
+ const TORDER=['bit','transfer','self','other'];
+ const RETURNED=['bit','transfer','self'];
+
+ /* ---------- migration of old withdrawals ---------- */
+ function migrate(){const a=readCash();let ch=false;
+  a.forEach(x=>{if(x.kind!=='purchase'&&!TYPES[x.type]){x.type=x.business?'other':((/ביט/.test(x.reason||'')||num(x.amount)===24)?'bit':'self');ch=true}});
+  if(ch){try{writeCash(a)}catch(e){}}}
+
+ function ledger(){const r={bit:0,transfer:0,self:0,other:0};let out=0;readCash().forEach(x=>{out+=num(x.amount);if(x.kind!=='purchase'&&r[x.type]!==undefined)r[x.type]+=num(x.amount)});return{by:r,out:out}}
+ function pocketCalc(){const inv=purchases.reduce((a,b)=>a+num(b.total),0);const till=purchases.filter(b=>b.paidFrom==='till').reduce((a,b)=>a+num(b.total),0);const L=ledger();const returned=L.by.bit+L.by.transfer+L.by.self;const pocket=inv-till;return{inv:inv,till:till,pocket:pocket,by:L.by,returned:returned,left:pocket-returned}}
+
+ /* ---------- product types / sorting ---------- */
+ const TLIST=['שתייה','חטיפים','שוקולד ועוגיות','חלווה','סוכריות','מזון','אחר'];
+ const RULES=[
+  ['חלווה',/חלו+ה|חלבה|טחינ/],
+  ['שתייה',/פחית|קולה|ספרי?ייט|שוו?פס|ספרינג|בקבוק|מים|מיץ|פיוז|שתי|משקה|סודה|נסטי|תפוזינה|פאנטה|קפה|בירה|לימונדה|(^|\s)תה(\s|$)/],
+  ['שוקולד ועוגיות',/שוקולד|פסק זמן|וופל|אוראו|עוג|מאפין|ביסקוויט|עוגיות|קליק|כיף כף|מקופל|קינדר|מרשמלו/],
+  ['סוכריות',/סוכר|חמצוצ|ג.?לי|מסטיק|לקק|טופים|מנטה|גומי/],
+  ['חטיפים',/במבה|ביסלי|אפרופו|תפוצ|טאקו|צ.?יפס|ציפס|דוריטוס|חטיף|פופקורן|בוטנ|גרעינ|שקדים|אגוז|נשנוש|פצפוצ|פריכ/],
+  ['מזון',/מנה חמה|אטריות|מרק|פסטה|סנדוויץ|כריך|פיצה|נקניק|טוסט|דגנים/]];
+ const typesMap=()=>{try{const v=JSON.parse(localStorage.getItem('els_types')||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return{}}};
+ const nkey=n=>String(n||'').trim().toLowerCase();
+ function detect(name){const n=String(name||'');for(const r of RULES){if(r[1].test(n))return r[0]}return 'אחר'}
+ function typeOfName(name){const m=typesMap()[nkey(name)];return TLIST.indexOf(m)>=0?m:detect(name)}
+ function setType(name,t){if(!name||TLIST.indexOf(t)<0)return;const m=typesMap();m[nkey(name)]=t;try{localStorage.setItem('els_types',JSON.stringify(m))}catch(e){}}
+ function sortProducts(){
+  if(!Array.isArray(products)||products.length<2)return false;
+  const ap=(typeof activeProductIndex!=='undefined'&&activeProductIndex!==null)?products[activeProductIndex]:null;
+  const mp=typesMap();
+  const rank=p=>{const t=TLIST.indexOf(mp[nkey(p.name)]);return t>=0?t:TLIST.indexOf(detect(p.name))};
+  const keyed=products.map((p,i)=>({p:p,i:i,r:rank(p)}));
+  keyed.sort((a,b)=>a.r-b.r||String(a.p.name||'').localeCompare(String(b.p.name||''),'he')||a.i-b.i);
+  let same=true;for(let i=0;i<keyed.length;i++){if(keyed[i].p!==products[i]){same=false;break}}
+  if(same)return false;
+  const arr=keyed.map(x=>x.p);products.length=0;arr.forEach(p=>products.push(p));
+  if(ap){try{activeProductIndex=products.indexOf(ap)}catch(e){}}
+  try{localStorage.setItem('els_products',JSON.stringify(products))}catch(e){}
+  return true;
+ }
+ window.__typeOfName=typeOfName;window.__TLIST=TLIST;
+
+ /* ---------- weekday helper available globally ---------- */
+
+ /* ---------- cash out UI ---------- */
+ let coType='',coDesc=true,coEditId=null;
+ const rowsByType=()=>TORDER.map(t=>({t:t,sum:ledger().by[t]}));
+ function coRenderSummary(){const L=ledger();const inc=numbers().revenue;g('coSummary').innerHTML='בקופה צריך להיות עכשיו: <b>'+money(inc-L.out)+'</b><br>סך הכול יצא מהקופה: <b>'+money(L.out)+'</b>'}
+ window.openCashOutPanel=function(){migrate();coType='';g('coNew').classList.add('hidden');g('coHist').classList.add('hidden');coRenderSummary();g('cashOutModal').classList.remove('hidden')};
+ window.closeCashOutPanel=function(){g('cashOutModal').classList.add('hidden')};
+ window.coShow=function(mode){coRenderSummary();g('coNew').classList.toggle('hidden',mode!=='new');g('coHist').classList.toggle('hidden',mode!=='hist');
+  if(mode==='new'){coType='';g('coForm').classList.add('hidden');TORDER.forEach(t=>{g('coT_'+t).style.outline=''})}
+  if(mode==='hist'){coRenderHist()}};
+ window.coPick=function(t){coType=t;TORDER.forEach(x=>{g('coT_'+x).style.outline=x===t?'3px solid #b8892b':''});
+  g('coFormTitle').textContent=TYPES[t].i+' '+TYPES[t].n;
+  g('coFormHint').textContent=t==='other'?'הוצאה של העסק (שקיות, ציוד...). היא גם יורדת מהרווח.':t==='self'?'כסף שלקחת מהקופה לעצמך.':t==='bit'?'כסף שקיבלת בביט ולקחת מהקופה במזומן.':'כסף שהתקבל בהעברה בנקאית ולקחת מהקופה במזומן.';
+  g('coReasonLabel').textContent=t==='other'?'בשביל מה? (חובה)':'הערה (לא חובה)';
+  g('coReason').placeholder=t==='other'?'לדוגמה: שקיות, תיקון':t==='self'?'לדוגמה: קניות לבית':'לדוגמה: שם מי ששילם';
+  g('coAmount').value='';g('coReason').value='';g('coForm').classList.remove('hidden');setTimeout(()=>g('coAmount').focus(),50)};
+ window.coSave=function(){
+  const t=coType,amount=Number(g('coAmount').value),reason=g('coReason').value.trim();
+  if(!TYPES[t]){alert('בחר קודם סוג.');return}
+  if(!Number.isFinite(amount)||amount<=0){alert('כתוב כמה כסף הוצאת.');return}
+  if(t==='other'&&!reason){alert('כתוב בשביל מה הוצאת את הכסף.');return}
+  const id='co_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);
+  const rec={id:id,date:dateNow(),time:new Date().toTimeString().slice(0,5),amount:Number(amount.toFixed(2)),reason:reason||TYPES[t].n,business:t==='other',kind:'out',type:t};
+  const all=readCash();all.push(rec);writeCash(all);
+  if(t==='other'){expenses.push({name:reason,amount:rec.amount,date:rec.date,cashId:id});save()}else{refresh()}
+  coRenderSummary();g('coNew').classList.add('hidden');g('coForm').classList.add('hidden');coType='';
+  alert('נשמר. בקופה צריך להיות עכשיו: '+money(numbers().revenue-ledger().out));
+ };
+ function coRenderHist(){
+  const L=ledger();
+  g('coTotals').innerHTML=TORDER.map(t=>'<div class="wrow"><div class="grow"><b>'+TYPES[t].i+' '+TYPES[t].n+'</b></div><b>'+money(L.by[t])+'</b></div>').join('')+'<div class="wrow"><div class="grow"><b>סך הכול (כולל קניות מהקופה)</b></div><b>'+money(L.out)+'</b></div>';
+  coRenderList();
+ }
+ function coRenderList(){
+  const a=readCash().map((x,i)=>({x:x,i:i}));
+  a.sort((p,q)=>{const k=((p.x.date||'')+' '+(p.x.time||'')).localeCompare((q.x.date||'')+' '+(q.x.time||''))||p.i-q.i;return coDesc?-k:k});
+  g('coSortBtn').textContent=coDesc?'מהחדש לישן ↓':'מהישן לחדש ↑';
+  g('coList').innerHTML=a.length?a.map(o=>{const x=o.x;const isP=x.kind==='purchase';const T=TYPES[x.type];
+   return '<div class="item"><div class="itemtop"><b>'+money(x.amount)+'</b><span class="pill">'+formatDate(x.date)+(x.time?' · '+esc(x.time):'')+'</span></div><div class="itemdetails">'+(isP?'🧾 קניית סחורה'+(x.purchaseNumber?' (קנייה '+esc(x.purchaseNumber)+')':''):(T?T.i+' '+T.n:'')+(x.reason&&(!T||x.reason!==T.n)?' · '+esc(x.reason):''))+'</div>'+
+   (isP?'<div class="hint">נמחקת דרך "חשבוניות הקניות שלי".</div>':'<div class="coRow"><button class="secondary" type="button" data-id="'+esc(x.id)+'" onclick="coEdit(this.dataset.id)">✏️ עריכה</button><button class="del" type="button" data-id="'+esc(x.id)+'" onclick="coDel(this.dataset.id)">🗑️ מחיקה</button></div>')+'</div>'}).join(''):'<div class="empty">עדיין לא רשמת הוצאה מהקופה.</div>';
+ }
+ window.coToggleDetail=function(){g('coDetail').classList.toggle('hidden')};
+ window.coSort=function(){coDesc=!coDesc;coRenderList()};
+ window.coDel=function(id){
+  if(!confirm('האם ברצונך למחוק את ההוצאה הזו? הכסף יחזור לקופה.'))return;
+  writeCash(readCash().filter(x=>x.id!==id));
+  const k=expenses.findIndex(e=>e.cashId===id);if(k>=0){expenses.splice(k,1);save()}else{refresh()}
+  coRenderSummary();coRenderHist();
+ };
+ window.deleteCashOut=window.coDel;
+ window.coEdit=function(id){const x=readCash().find(y=>y.id===id);if(!x)return;coEditId=id;g('coEType').value=TYPES[x.type]?x.type:'self';g('coEAmount').value=x.amount;g('coEReason').value=x.reason||'';g('coEditModal').classList.remove('hidden')};
+ window.coEditClose=function(){g('coEditModal').classList.add('hidden');coEditId=null};
+ window.coEditSave=function(){
+  const all=readCash();const x=all.find(y=>y.id===coEditId);if(!x)return;
+  const t=g('coEType').value,amount=Number(g('coEAmount').value),reason=g('coEReason').value.trim();
+  if(!Number.isFinite(amount)||amount<=0){alert('כתוב סכום תקין.');return}
+  if(t==='other'&&!reason){alert('כתוב בשביל מה הוצאת את הכסף.');return}
+  if(!confirm('האם ברצונך לשנות את ההוצאה הזו?'))return;
+  x.type=t;x.amount=Number(amount.toFixed(2));x.reason=reason||TYPES[t].n;x.business=t==='other';
+  writeCash(all);
+  const k=expenses.findIndex(e=>e.cashId===x.id);
+  if(t==='other'){const e={name:x.reason,amount:x.amount,date:x.date,cashId:x.id};if(k>=0)Object.assign(expenses[k],e);else expenses.push(e)}else if(k>=0){expenses.splice(k,1)}
+  g('coEditModal').classList.add('hidden');coEditId=null;save();coRenderSummary();coRenderHist();
+ };
+ window.openCashDetail=function(){migrate();const L=ledger();const inc=numbers().revenue;
+  g('financeDetailTitle').textContent='בקופה צריך להיות';
+  g('financeDetailBody').innerHTML='<div class="calc">כסף שנכנס ממכירות: <b>'+money(inc)+'</b><br>כסף שיצא מהקופה: <b>'+money(L.out)+'</b><hr><b>בקופה צריך להיות: '+money(inc-L.out)+'</b></div><div class="calc">'+TORDER.map(t=>TYPES[t].i+' '+TYPES[t].n+': <b>'+money(L.by[t])+'</b>').join('<br>')+'<br>🧾 קניות סחורה מהקופה: <b>'+money(L.out-L.by.bit-L.by.transfer-L.by.self-L.by.other)+'</b></div><p class="hint">מכירות כוללות גם חוסרים שנרשמו בספירת מלאי. קניות ששולמו מהכיס לא מורידות כסף מכאן.</p>';
+  g('financeDetailModal').classList.remove('hidden')};
+
+ /* ---------- pocket + stock cubes ---------- */
+ window.openPocketDetail=function(){migrate();const c=pocketCalc();let h='<div class="calc">קניות מלאי בסך הכול: <b>'+money(c.inv)+'</b><br>שילמתי מהכיס שלי: <b>'+money(c.pocket)+'</b><br>שילמתי מהקופה: <b>'+money(c.till)+'</b><hr>חזר אליי: <b>'+money(c.returned)+'</b><br>'+RETURNED.map(t=>'&nbsp;&nbsp;'+TYPES[t].i+' '+TYPES[t].n+': '+money(c.by[t])).join('<br>')+'<hr><b>'+(c.left>0.005?'כסף שלי שעדיין בעסק: '+money(c.left):'הכסף שלי חזר אליי ✅ והרווחת '+money(-c.left))+'</b></div><p class="hint">קניות ישנות בלי סימון נחשבות כסף שלי מהכיס. "הוצאה אחרת" לא נחשבת כסף שחזר אליי.</p><button class="secondary" type="button" style="width:100%" onclick="closeFinanceDetail();show(\'invoices\')">🧾 לרשימת החשבוניות</button>';
+  g('financeDetailTitle').textContent='כסף שלי שעדיין בעסק';g('financeDetailBody').innerHTML=h;g('financeDetailModal').classList.remove('hidden')};
+ function stockNums(){const sc=products.reduce((s,p)=>s+(typeof promoCost==='function'?promoCost(p,p.qty):num(p.cost)*num(p.qty)),0);const sr=products.reduce((s,p)=>s+(typeof promoRevenue==='function'?promoRevenue(p,p.qty):num(p.sell)*num(p.qty)),0);return{cost:sc,rev:sr}}
+ window.openStockDetail=function(){const n=stockNums();g('financeDetailTitle').textContent='המלאי שעל המדף';
+  g('financeDetailBody').innerHTML='<div class="calc">כמה עלה לי המלאי שנשאר: <b>'+money(n.cost)+'</b><br>כמה אקבל אם אמכור הכול: <b>'+money(n.rev)+'</b><hr><b>הרווח שמחכה על המדף: '+money(n.rev-n.cost)+'</b></div>';
+  g('financeDetailModal').classList.remove('hidden')};
+ function renderCubes21(){
+  const c=pocketCalc();const b=g('sPocket'),h=g('sPocketHint');
+  if(b){b.textContent=money(Math.max(0,c.left));}
+  if(h){h.textContent=c.inv<=0?'עדיין לא נרשמו קניות':(c.left>0.005?'שילמתי מהכיס '+money(c.pocket)+' · חזר אליי '+money(c.returned)+' ←':'הכסף שלי חזר אליי ✅ והרווחת '+money(-c.left))}
+  const n=stockNums();const sh=g('sShelfProfit');if(sh)sh.textContent='אם אמכור הכול: '+money(n.rev)+' · רווח '+money(n.rev-n.cost);
+  const sb=g('invStockCostSummary');if(sb)sb.textContent=money(n.cost);
+ }
+
+ /* ---------- purchase window ---------- */
+ function fillTypeSel(){const sel=g('pTypeSel');if(sel&&!sel.options.length){TLIST.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;sel.appendChild(o)})}}
+ function showPForm(){g('pForm').classList.remove('hidden');setTimeout(()=>{try{g('pForm').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}},60)}
+ function hidePForm(){const f=g('pForm');if(f)f.classList.add('hidden')}
+ const _np=newPurchaseProduct;newPurchaseProduct=function(){_np.apply(this,arguments);fillTypeSel();g('pTypeSel').value='אחר';g('pTypeSel').dataset.manual='';showPForm()};
+ const _sel=selectPurchaseProduct;selectPurchaseProduct=function(i){const p=products[i];_sel.apply(this,arguments);if(p){fillTypeSel();g('pTypeSel').value=typeOfName(p.name);g('pTypeSel').dataset.manual='';showPForm()}};
+ document.addEventListener('input',e=>{if(e.target&&e.target.id==='pname'&&!e.target.readOnly){fillTypeSel();const sel=g('pTypeSel');if(!sel.dataset.manual)sel.value=detect(e.target.value)}});
+ document.addEventListener('change',e=>{if(e.target&&e.target.id==='pTypeSel')e.target.dataset.manual='1'});
+ const _st=stageProduct;stageProduct=function(){const before=stagedProducts.length;const nm=g('pname').value.trim();const tp=g('pTypeSel')?g('pTypeSel').value:'';_st.apply(this,arguments);
+  if(stagedProducts.length>before){setType(nm,tp);hidePForm();renderStaged();try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){}}};
+ let stagedOpen=false;
+ window.pToggleStaged=function(){stagedOpen=!stagedOpen;renderStaged()};
+ const _rs=renderStaged;renderStaged=function(){_rs.apply(this,arguments);
+  const tot=Number(stagedProducts.reduce((a,p)=>a+num(p.qty)*num(p.cost),0).toFixed(2));
+  const t=g('pTotalTop'),b=g('pTotalBottom'),bar=g('pStagedBar'),box=g('pStagedInline');
+  if(t)t.innerHTML='סכום הקנייה עד עכשיו: <b>'+money(tot)+'</b>';
+  if(b)b.innerHTML='סכום הקנייה: <b>'+money(tot)+'</b>';
+  if(bar)bar.innerHTML='🧺 המוצרים שהוספתי (<span id="stagedCount">'+stagedProducts.length+'</span>) · '+money(tot)+(stagedOpen?' ▲':' ▼');
+  if(box){box.classList.toggle('hidden',!stagedOpen);box.innerHTML=stagedProducts.length?stagedProducts.map((p,i)=>'<div class="wrow">'+(typeof pPhotoByName==='function'?pPhotoByName(p.name,38):'')+'<div class="grow"><b>'+esc(p.name)+'</b><div class="hint">'+p.qty+' יח׳ · קנייה '+money(p.cost)+' · מכירה '+money(p.sell)+'</div></div><button class="secondary" type="button" style="padding:6px 9px" onclick="pEditStaged('+i+')">✏️</button><button class="del" type="button" onclick="removeStaged('+i+')">🗑️</button></div>').join(''):'<div class="empty">עדיין לא הוספת מוצרים לקנייה.</div>'}
+ };
+ let pEditIdx=null;
+ window.pEditStaged=function(i){const p=stagedProducts[i];if(!p)return;pEditIdx=i;g('pEditTitle').textContent='עריכה: '+p.name;g('pEQty').value=p.qty;g('pECost').value=Number(p.cost).toFixed(2);g('pESell').value=Number(p.sell).toFixed(2);g('pEditModal').classList.remove('hidden')};
+ window.pEditClose=function(){g('pEditModal').classList.add('hidden');pEditIdx=null};
+ window.pEditSave=function(){const p=stagedProducts[pEditIdx];if(!p)return;const q=Number(g('pEQty').value),c=Number(g('pECost').value),s2=Number(g('pESell').value);
+  if(!Number.isInteger(q)||q<1||!Number.isFinite(c)||c<0||!Number.isFinite(s2)||s2<0){alert('בדוק כמות ומחירים תקינים.');return}
+  if(!confirm('האם ברצונך לשנות את הפרטים של '+p.name+'?'))return;
+  p.qty=q;p.cost=c;p.sell=s2;p.totalCost=Number((q*c).toFixed(2));pEditClose();renderStaged()};
+ const _show=show;show=function(id){const nt=g('purchaseNote');if(id==='add'&&nt&&!(typeof editingPurchaseMode!=='undefined'&&editingPurchaseMode))nt.value='';_show.apply(this,arguments);if(id==='additems'){hidePForm();stagedOpen=false;fillTypeSel();renderStaged()}};
+ const _opi=openPurchaseItems;openPurchaseItems=function(){_opi.apply(this,arguments);const nt=g('purchaseNote');const pv=g('purchaseMetaPreview');if(nt&&pv&&nt.value.trim()&&!g('additems').classList.contains('hidden'))pv.textContent+=' · הערה: '+nt.value.trim()};
+ const _rih=renderInvoiceHistory;renderInvoiceHistory=function(){_rih.apply(this,arguments);try{const cards=document.querySelectorAll('details.invoice-card');cards.forEach((c,i)=>{const b=purchases[i];if(b&&b.note&&!c.querySelector('.pnote')){const d=document.createElement('div');d.className='hint pnote';d.style.margin='6px 0';d.textContent='📝 הערה: '+b.note;const sm=c.querySelector('summary');if(sm)sm.after(d)}})}catch(e){}};
+
+ /* ---------- backup: everything ---------- */
+ window.__extraBackup=function(){const o={};['els_settings','els_cashchecks','els_types'].forEach(k=>{const r=localStorage.getItem(k);if(r!==null){try{o[k]=JSON.parse(r)}catch(e){}}});return o};
+ window.__extraRestore=function(x){if(!x||typeof x!=='object')return;['els_settings','els_cashchecks','els_types'].forEach(k=>{if(x[k]!==undefined){try{localStorage.setItem(k,JSON.stringify(x[k]))}catch(e){}}})};
+ function nagCheck(){try{if(!products.length)return;const lb=localStorage.getItem('els_last_backup_at');let days=7;try{days=num((JSON.parse(localStorage.getItem('els_settings')||'{}')).backupDays)||7}catch(e){}
+  const age=lb?Math.floor((Date.now()-new Date(lb).getTime())/86400000):999;const today=dateNow();
+  if(age>=days&&localStorage.getItem('els_bk_nag')!==today){g('bkNagTxt').textContent=lb?'עברו '+age+' ימים מהגיבוי האחרון. כדאי לשלוח את הקובץ לוואטסאפ של עצמך או לדרייב.':'עוד לא עשית גיבוי מהמכשיר הזה. כדאי לשלוח את הקובץ לוואטסאפ של עצמך או לדרייב.';g('bkNag').classList.remove('hidden')}}catch(e){}}
+ window.bkNagNow=function(){g('bkNag').classList.add('hidden');try{localStorage.setItem('els_bk_nag',dateNow())}catch(e){}window.shareBackup()};
+ window.bkNagLater=function(){g('bkNag').classList.add('hidden');try{localStorage.setItem('els_bk_nag',dateNow())}catch(e){}};
+
+ const _sv=save;save=function(){try{sortProducts()}catch(e){}return _sv.apply(this,arguments)};
+ /* ---------- refresh hook ---------- */
+ const _rf=refresh;refresh=function(){try{migrate();sortProducts()}catch(e){console.error('v21 sort',e)}_rf.apply(this,arguments);try{renderCubes21()}catch(e){console.error('v21',e)}};
+ migrate();fillTypeSel();refresh();
+ setTimeout(nagCheck,1500);
 })();
 </script>
 </body></html>
