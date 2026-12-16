@@ -63,7 +63,7 @@ html.els-locked #lockScreen{display:block}
 .lk-link{background:none;border:0;color:#7b5718;text-decoration:underline;margin-top:16px;font-size:15px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<script>try{if(localStorage.getItem('els_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}
+<script>try{var __t=localStorage.getItem('els_theme'),__hr=new Date().getHours();if(__t==='dark'||(__t==='auto'&&(__hr>=19||__hr<6)))document.documentElement.classList.add('dark')}catch(e){}
 try{var __u=JSON.parse(localStorage.getItem('els_ui')||'{}')||{},__h=document.documentElement;if(__u.anim===false)__h.classList.add('no-anim');if(__u.greet===false)__h.classList.add('no-greet');if(__u.text==='big')__h.classList.add('big-text');if(__u.shine==='off')__h.classList.add('shine-off');__h.style.setProperty('--els-shine-dur',({fast:'1.6s',slow:'6.5s'})[__u.shine]||'2.5s')}catch(e){}</script>
 <style id="v213css">
 /* splash */
@@ -386,7 +386,7 @@ window.__elsGreeting=function(d){d=d||new Date();const h=d.getHours(),day=d.getD
     <label>להזכיר ספירת מלאי אחרי כמה ימים?</label><input type="number" id="setCountDays" min="1" max="30" onchange="saveSettings()">
     <label>להזכיר גיבוי אחרי כמה ימים?</label><input type="number" id="setBackupDays" min="1" max="60" onchange="saveSettings()">
     <label>להתריע שמוצר עומד להיגמר כשנשארו עד כמה יחידות?</label><input type="number" id="setLow" min="0" max="50" onchange="saveSettings()">
-    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21.4</div>
+    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21.5</div>
   </div>
 </section>
 
@@ -1783,9 +1783,9 @@ button:active:not(:disabled){transform:scale(.97)}
 
  /* theme */
  const meta=document.querySelector('meta[name="theme-color"]');
- function applyTheme(t){document.documentElement.classList.toggle('dark',t==='dark');if(meta)meta.setAttribute('content',t==='dark'?'#0d0b08':'#17130d');document.querySelectorAll('.theme-opt').forEach(b=>b.classList.toggle('sel',b.dataset.t===t))}
- window.setTheme=function(t){t=t==='dark'?'dark':'light';try{localStorage.setItem('els_theme',t)}catch(e){}applyTheme(t)};
- const curTheme=()=>{try{return localStorage.getItem('els_theme')==='dark'?'dark':'light'}catch(e){return'light'}};
+ function applyTheme(t){const hr=new Date().getHours(),eff=t==='auto'?((hr>=19||hr<6)?'dark':'light'):t;document.documentElement.classList.toggle('dark',eff==='dark');if(meta)meta.setAttribute('content',eff==='dark'?'#0d0b08':'#17130d');document.querySelectorAll('.theme-opt').forEach(b=>b.classList.toggle('sel',b.dataset.t===t))}
+ window.setTheme=function(t){t=(t==='dark'||t==='auto')?t:'light';try{localStorage.setItem('els_theme',t)}catch(e){}applyTheme(t)};
+ const curTheme=()=>{try{const v=localStorage.getItem('els_theme');return v==='dark'||v==='auto'?v:'light'}catch(e){return'light'}};setInterval(()=>applyTheme(curTheme()),60000);
  applyTheme(curTheme());
 
  /* settings tiles: same settings, each in its own window */
@@ -1795,7 +1795,7 @@ button:active:not(:disabled){transform:scale(.97)}
  const sVib=secOf('setVib'),sSnd=secOf('setSnd'),sRem=secOf('setCountDays'),sLock=secOf('lockStatus');
  const ver=sRem?sRem.querySelector('.calc'):null;
  const about=document.createElement('div');about.className='section';if(ver){about.appendChild(ver)}const ah=document.createElement('p');ah.className='hint';ah.textContent='ELCHANAN SALE – ניהול הקיוסק שלי';about.appendChild(ah);
- const look=document.createElement('div');look.className='section';look.innerHTML='<p class="hint">בחר איך האפליקציה תיראה. אפשר להחליף מתי שרוצים.</p><button type="button" class="theme-opt" data-t="light" onclick="setTheme(\'light\')"><span class="sw" style="background:linear-gradient(135deg,#fffdf8,#f1e6ce)"></span>רגיל (ברירת מחדל)</button><button type="button" class="theme-opt" data-t="dark" onclick="setTheme(\'dark\')"><span class="sw" style="background:linear-gradient(135deg,#0d0b08,#c99b42)"></span>כהה שחור-זהב</button>';
+ const look=document.createElement('div');look.className='section';look.innerHTML='<p class="hint">בחר איך האפליקציה תיראה. אפשר להחליף מתי שרוצים.</p><button type="button" class="theme-opt" data-t="light" onclick="setTheme(\'light\')"><span class="sw" style="background:linear-gradient(135deg,#fffdf8,#f1e6ce)"></span>רגיל (ברירת מחדל)</button><button type="button" class="theme-opt" data-t="dark" onclick="setTheme(\'dark\')"><span class="sw" style="background:linear-gradient(135deg,#0d0b08,#c99b42)"></span>כהה שחור-זהב</button><button type="button" class="theme-opt" data-t="auto" onclick="setTheme(\'auto\')"><span class="sw" style="background:linear-gradient(90deg,#fffdf8 50%,#0d0b08 50%)"></span>אוטומטי – שחור-זהב מ-19:00 עד 06:00</button>';
  const M={snd:mk('setModalSnd','🔔 צלילים',sSnd),vib:mk('setModalVib','📳 רטט',sVib),rem:mk('setModalRem','⏰ תזכורות',sRem),look:mk('setModalLook','🎨 מראה ורקע',look),about:mk('setModalAbout','ℹ️ אודות',about)};
  if(sLock)sLock.style.display='none';
  const tiles=document.createElement('div');tiles.className='set-tiles';
@@ -1855,6 +1855,73 @@ button:active:not(:disabled){transform:scale(.97)}
  window.__extraBackup=function(){const o=_xb?_xb():{};['els_ui','els_theme'].forEach(k=>{const r=localStorage.getItem(k);if(r!==null){try{o[k]=k==='els_theme'?r:JSON.parse(r)}catch(e){}}});return o};
  window.__extraRestore=function(x){if(_xr)_xr(x);if(!x||typeof x!=='object')return;try{if(x.els_ui!==undefined)localStorage.setItem('els_ui',JSON.stringify(x.els_ui));if(x.els_theme!==undefined)localStorage.setItem('els_theme',String(x.els_theme))}catch(e){}apply()};
  apply();paint();
+})();
+</script>
+<script>
+// v21.5: what's new, backup sharing that always works, monthly report.
+(function(){
+ const g=id=>document.getElementById(id),num=v=>Number(v)||0;
+ const VER='v21.5';
+ const NEWS={'v21.5':['🖼️ אייקון חדש: הלוגו שלם ולא נחתך','📲 "שלח גיבוי" עובד גם מתוך האפליקציה. אם הטלפון מסרב, הקובץ יורד לבד','✨ חלון "מה חדש" וכפתור באודות','🌗 מראה אוטומטי: שחור-זהב מ-19:00 עד 06:00','📊 "שלח דוח חודשי" בסיכום העסק']};
+
+ /* ---------- what's new ---------- */
+ const m=document.createElement('div');m.id='newsModal';m.className='modal hidden';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+ m.innerHTML='<div class="modal-card" style="text-align:center"><div style="font-size:42px;line-height:1">✨</div><h2 id="newsTitle" style="margin:8px 0 4px"></h2><p class="hint" style="margin:0 0 12px">מה השתנה בגרסה הזו</p><div id="newsList" style="text-align:right"></div><button type="button" class="primary" style="width:100%" id="newsOk">הבנתי</button></div>';
+ document.body.appendChild(m);
+ function openNews(){g('newsTitle').textContent='עודכנת ל-'+VER;g('newsList').innerHTML=(NEWS[VER]||[]).map(x=>'<div class="item" style="margin:8px 0">'+esc(x)+'</div>').join('');m.classList.remove('hidden')}
+ g('newsOk').addEventListener('click',()=>{m.classList.add('hidden');try{localStorage.setItem('els_seen_ver',VER)}catch(e){}});
+ window.openWhatsNew=openNews;
+ // button inside "About"
+ const ab=g('setModalAbout')&&g('setModalAbout').querySelector('.set-body .section');
+ if(ab){const b=document.createElement('button');b.type='button';b.className='secondary';b.style.width='100%';b.textContent='✨ מה חדש ב-'+VER;b.addEventListener('click',openNews);ab.appendChild(b)}
+ // show once per new version, after the splash and the lock screen
+ let seen=null;try{seen=localStorage.getItem('els_seen_ver')}catch(e){}
+ if(seen!==VER){const t=setInterval(()=>{if(g('elsSplash')||document.documentElement.classList.contains('els-locked'))return;clearInterval(t);openNews()},500)}
+
+ /* ---------- backup sharing ---------- */
+ function backupData(){const keys=['els_products','els_expenses','els_purchases','els_stockcounts','els_frienddiscounts','els_bundlepromos','els_bundle_sales','els_cashout'];const data={app:'ELCHANAN SALE',backupVersion:1,createdAt:new Date().toISOString(),data:{}};for(const k of keys){const raw=localStorage.getItem(k);data.data[k]=raw===null?[]:JSON.parse(raw)}try{data.extra=window.__extraBackup()}catch(e){}return JSON.stringify(data,null,2)}
+ function done(){try{localStorage.setItem('els_last_backup_at',new Date().toISOString())}catch(e){}try{updateBackupDate();refresh()}catch(e){}}
+ function fallback(){try{exportDataBackup()}catch(e){alert('לא ניתן ליצור גיבוי: '+e.message);return}}
+ window.shareBackup=async function(){let json;try{json=backupData()}catch(e){alert('לא ניתן לשלוח גיבוי: '+e.message);return}
+  const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+  const tries=[new File([json],'ELCHANAN-SALE-backup-'+stamp+'.json',{type:'application/json'}),new File([json],'ELCHANAN-SALE-backup-'+stamp+'.txt',{type:'text/plain'})];
+  const ok=tries.find(f=>{try{return navigator.canShare&&navigator.canShare({files:[f]})}catch(e){return false}});
+  if(ok&&navigator.share){try{await navigator.share({files:[ok],title:'גיבוי ELCHANAN SALE'});done();return}catch(e){if(e&&e.name==='AbortError')return}}
+  alert('הטלפון לא מאפשר לשתף את הקובץ ישירות מכאן.\n\nלכן הגיבוי יורד עכשיו לתיקיית ההורדות. כדי לשלוח אותו: בוואטסאפ לוחצים 📎 ← מסמך ← בוחרים את הקובץ ELCHANAN-SALE-backup.');
+  fallback()};
+
+ /* ---------- monthly report ---------- */
+ const fmt=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ function monthRange(off){const n=new Date();const a=new Date(n.getFullYear(),n.getMonth()+off,1,12),b=new Date(n.getFullYear(),n.getMonth()+off+1,0,12);return{from:fmt(a),to:fmt(b),label:new Intl.DateTimeFormat('he-IL',{month:'long',year:'numeric'}).format(a)}}
+ function monthData(off){const r=monthRange(off),inR=d=>d&&d>=r.from&&d<=r.to,by={};const G=n=>by[n]||(by[n]={name:n,units:0,rev:0,profit:0});
+  stockCounts.forEach(c=>{if(!inR(c.date))return;(c.changes||[]).forEach(ch=>{const o=G(ch.name);o.units+=num(ch.missing);o.rev+=num(ch.revenue);o.profit+=num(ch.profit)})});
+  (typeof friendDiscounts!=='undefined'?friendDiscounts:[]).forEach(f=>{if(!inR(f.date))return;const o=G(f.product);o.units+=num(f.qty);o.rev+=num(f.paid);o.profit+=num(f.profit)});
+  products.forEach(p=>(p.saleLog||[]).forEach(x=>{if(!inR(x.d))return;const o=G(p.name);o.units+=num(x.q);o.rev+=num(x.rev);o.profit+=num(x.profit)}));
+  let rev=0,profit=0;(window.bundleSales||[]).forEach(x=>{if(inR(String(x.date||'').slice(0,10))){rev+=num(x.revenue);profit+=num(x.profit)}});
+  const list=Object.values(by);list.forEach(o=>{rev+=o.rev;profit+=o.profit});
+  let buy=0,other=0,personal=0;expenses.forEach(e=>{if(!inR(e.date))return;if(e.category==='purchase')buy+=num(e.amount);else if(e.category==='personal')personal+=num(e.amount);else other+=num(e.amount)});
+  const startMs=new Date(r.from+'T00:00:00').getTime();
+  const stuck=products.filter(p=>!p.archived&&num(p.qty)>0&&!(by[p.name]&&by[p.name].units>0)&&!(p.createdAt&&new Date(p.createdAt).getTime()>startMs)).map(p=>({p,val:num(p.qty)*num(p.cost)})).sort((a,b)=>b.val-a.val);
+  const shelf=products.reduce((a,p)=>a+num(p.cost)*num(p.qty),0);
+  return{r,list,rev,profit,buy,other,personal,stuck,shelf}}
+ function reportText(off){const d=monthData(off);const L=['📊 דוח חודשי – ELCHANAN SALE','חודש: '+d.r.label,'','💰 הכנסות ממכירות: '+money(d.rev),'📈 רווח ממכירות: '+money(d.profit),'🧾 קניות מלאי: '+money(d.buy),'💸 הוצאות אחרות: '+money(d.other),'🙋 לקיחות אישיות (לפי עלות): '+money(d.personal),'✅ רווח סך הכול: '+money(d.profit-d.other-d.personal)];
+  const sold=d.list.filter(o=>o.units>0).sort((a,b)=>b.units-a.units).slice(0,3),prof=d.list.filter(o=>o.profit>0).sort((a,b)=>b.profit-a.profit).slice(0,3),st=d.stuck.slice(0,3);
+  if(sold.length){L.push('','🏆 הכי נמכר:');sold.forEach(o=>L.push('• '+o.name+' – '+o.units+' יח׳'))}
+  if(prof.length){L.push('','💎 הכי מרוויח:');prof.forEach(o=>L.push('• '+o.name+' – '+money(o.profit)))}
+  if(st.length){L.push('','🐌 תקוע:');st.forEach(x=>L.push('• '+x.p.name+' – נשארו '+x.p.qty))}
+  L.push('','📦 מלאי על המדף (לפי עלות): '+money(d.shelf));
+  if(!d.list.length)L.push('','ℹ️ מכירות נרשמות כשעושים ספירת מלאי.');
+  return L.join('\n')}
+ const rm=document.createElement('div');rm.id='reportModal';rm.className='modal hidden';rm.setAttribute('role','dialog');rm.setAttribute('aria-modal','true');
+ rm.innerHTML='<div class="modal-card"><div class="navback"><h2>📲 שלח דוח חודשי</h2><button class="secondary" type="button" id="repClose">סגירה</button></div><p class="hint">בחר חודש. הדוח נפתח בוואטסאפ, ושם בוחרים למי לשלוח.</p><button type="button" class="primary" style="width:100%" id="repThis"></button><button type="button" class="secondary" style="width:100%;margin-top:8px" id="repPrev"></button></div>';
+ document.body.appendChild(rm);
+ g('repClose').addEventListener('click',()=>rm.classList.add('hidden'));
+ const send=off=>{rm.classList.add('hidden');window.open('https://wa.me/?text='+encodeURIComponent(reportText(off)),'_blank')};
+ g('repThis').addEventListener('click',()=>send(0));g('repPrev').addEventListener('click',()=>send(-1));
+ window.openMonthlyReport=function(){g('repThis').textContent='📊 החודש – '+monthRange(0).label;g('repPrev').textContent='החודש הקודם – '+monthRange(-1).label;rm.classList.remove('hidden')};
+ window.__monthlyReportText=reportText;
+ const cards=document.querySelector('#summary .cards');
+ if(cards){const b=document.createElement('button');b.type='button';b.className='primary';b.style.width='100%';b.textContent='📲 שלח דוח חודשי';b.addEventListener('click',openMonthlyReport);cards.after(b)}
 })();
 </script>
 <script>
