@@ -280,7 +280,7 @@ html.els-locked #lockScreen{display:block}
     <label>להזכיר ספירת מלאי אחרי כמה ימים?</label><input type="number" id="setCountDays" min="1" max="30" onchange="saveSettings()">
     <label>להזכיר גיבוי אחרי כמה ימים?</label><input type="number" id="setBackupDays" min="1" max="60" onchange="saveSettings()">
     <label>להתריע שמוצר עומד להיגמר כשנשארו עד כמה יחידות?</label><input type="number" id="setLow" min="0" max="50" onchange="saveSettings()">
-    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21.1</div>
+    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21.2</div>
   </div>
 </section>
 
@@ -1637,6 +1637,46 @@ renderTakeVisualPicker();renderEnhancementPanels();
  const _show=show;show=function(id){_show.apply(this,arguments);if(id==='settings')renderLockSettings()};
  window.__lockNow=lockNow;
  if(enabled())lockNow();else document.documentElement.classList.remove('els-locked');
+})();
+</script>
+<style id="v212css">
+/* v21.2: gentle motion */
+@keyframes elsScreenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes elsRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes elsPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes elsFade{from{opacity:0}to{opacity:1}}
+@keyframes elsShine{0%,72%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(240%) skewX(-18deg)}}
+@keyframes elsPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #d3333355}50%{transform:scale(1.15);box-shadow:0 0 0 6px #d3333300}}
+.els-screen-in{animation:elsScreenIn .28s cubic-bezier(.2,.7,.2,1) both}
+.els-rise{animation:elsRise .32s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--els-i,0)*40ms)}
+.modal:not(.hidden){animation:elsFade .18s ease-out both}
+.modal:not(.hidden)>.modal-card{animation:elsPop .24s cubic-bezier(.2,.8,.2,1) both}
+button{transition:transform .1s ease}
+button:active:not(:disabled){transform:scale(.97)}
+.els-shine{position:relative;display:block;overflow:hidden;border-radius:12px;max-width:560px;margin:0 auto 4px}
+.els-shine>img{margin:0 auto!important}
+.els-shine::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,236,170,.55),transparent);animation:elsShine 6.5s ease-in-out infinite}
+#bellCount:not(.hidden){animation:elsPulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.els-screen-in,.els-rise,.modal:not(.hidden),.modal:not(.hidden)>.modal-card,#bellCount{animation:none!important}.els-shine::after{display:none}button:active:not(:disabled){transform:none}}
+</style>
+<script>
+// v21.2: gentle motion only; no data or logic changes.
+(function(){
+ const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+ // logo shine (header and lock screen)
+ ['header .brand-logo','#lkLogo'].forEach(sel=>{const img=document.querySelector(sel);if(!img||img.parentElement.classList.contains('els-shine'))return;const w=document.createElement('span');w.className='els-shine';if(sel==='#lkLogo'){w.style.maxWidth='420px';w.style.margin='10px auto 18px'}img.parentNode.insertBefore(w,img);w.appendChild(img)});
+ // running numbers on money cubes
+ const MONEY=/^₪-?[\d,]+(\.\d+)?$/;
+ const parse=t=>Number(String(t).replace(/[₪,]/g,''));
+ function countUp(el){const txt=el.textContent.trim();if(!MONEY.test(txt))return;const target=parse(txt);if(!Number.isFinite(target)||Math.abs(target)<1)return;const dur=750,t0=performance.now();let last=money(0);el.textContent=last;
+  function step(t){if(el.textContent!==last)return;const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);const v=k>=1?target:Math.round(target*e*100)/100;last=k>=1?txt:money(v);el.textContent=last;if(k<1)requestAnimationFrame(step)}requestAnimationFrame(step)}
+ function animateScreen(sec){if(!sec||reduce())return;sec.classList.remove('els-screen-in');void sec.offsetWidth;sec.classList.add('els-screen-in');
+  const items=[...sec.querySelectorAll('.metric,.action,.item,.alertbox')].filter(x=>x.offsetParent!==null).slice(0,14);
+  items.forEach((x,i)=>{x.classList.remove('els-rise');x.style.setProperty('--els-i',i);void x.offsetWidth;x.classList.add('els-rise')});
+  sec.querySelectorAll('.metric b').forEach(b=>{if(b.offsetParent!==null)countUp(b)})}
+ document.addEventListener('animationend',e=>{const t=e.target;if(t&&t.classList){if(e.animationName==='elsRise')t.classList.remove('els-rise');if(e.animationName==='elsScreenIn')t.classList.remove('els-screen-in')}});
+ const _show=show;show=function(id){const r=_show.apply(this,arguments);try{const sec=document.getElementById(id);if(sec&&!sec.classList.contains('hidden'))animateScreen(sec)}catch(e){}return r};
+ try{if(!document.documentElement.classList.contains('els-locked'))animateScreen(document.getElementById('home'))}catch(e){}
 })();
 </script>
 <script>
