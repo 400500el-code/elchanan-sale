@@ -63,7 +63,8 @@ html.els-locked #lockScreen{display:block}
 .lk-link{background:none;border:0;color:#7b5718;text-decoration:underline;margin-top:16px;font-size:15px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<script>try{if(localStorage.getItem('els_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<script>try{if(localStorage.getItem('els_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}
+try{var __u=JSON.parse(localStorage.getItem('els_ui')||'{}')||{},__h=document.documentElement;if(__u.anim===false)__h.classList.add('no-anim');if(__u.greet===false)__h.classList.add('no-greet');if(__u.text==='big')__h.classList.add('big-text');if(__u.shine==='off')__h.classList.add('shine-off');__h.style.setProperty('--els-shine-dur',({fast:'1.6s',slow:'6.5s'})[__u.shine]||'2.5s')}catch(e){}</script>
 <style id="v213css">
 /* splash */
 #elsSplash{position:fixed;inset:0;z-index:2147483500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:radial-gradient(circle at 50% 42%,#2a2010 0%,#0c0a07 62%,#050403 100%);transition:opacity .35s ease}
@@ -77,8 +78,36 @@ html.els-locked #lockScreen{display:block}
 #elsSplash .els-shine{animation:elsSplashIn .6s cubic-bezier(.2,.8,.2,1) both}
 #elsSplash .sp-main{animation:elsSplashText .45s .25s ease-out both}
 #elsSplash .sp-sub{animation:elsSplashText .45s .38s ease-out both}
+/* v21.4 */
+#home .bell{top:7px;left:0}
+html.shine-off .els-shine::after{display:none}
+html.no-greet #homeGreet{display:none}
+html.big-text body{zoom:1.12}
+html.no-anim *,html.no-anim *::before{animation:none!important;transition:none!important}
+html.no-anim .els-shine::after{animation:elsShine var(--els-shine-dur,2.5s) ease-in-out infinite!important}
+html.no-anim button:active:not(:disabled){transform:none}
+.set-tiles{grid-template-columns:1fr 1fr;gap:9px}
+.set-tiles .action{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:64px;padding:10px 12px;text-align:right;border-radius:14px}
+.set-tiles .action .ico{flex:0 0 30px;font-size:22px;margin:0}
+.set-tiles .action strong{font-size:14px}
+.set-tiles .action small{font-size:11px;margin-top:2px;line-height:1.35}
+.set-tiles .action.wide{grid-column:auto;min-height:64px}
+.set-explain{background:#f8f1e3;border:1px solid #e5d3ac;border-radius:12px;padding:10px 12px;margin:8px 0 12px;font-size:13px;line-height:1.6;color:#514b40}
+.opt-row{border-top:1px solid var(--line);padding:12px 0}
+.opt-row:first-of-type{border-top:0}
+.opt-row b{display:block;font-size:15px;margin-bottom:3px}
+.opt-row .hint{margin:0 0 8px;font-size:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-width:64px;padding:9px 8px;border-radius:10px;background:#fff;border:1px solid #d9cfbc;color:#30291d;font-weight:700;font-size:14px}
+.seg button.sel{background:linear-gradient(135deg,#c99b42,#9b6b1b);border-color:#9b6b1b;color:#fff}
+.num-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.num-row input{max-width:110px;text-align:center}
+html.dark .set-explain{background:#221b11;border-color:#4a3a1c;color:#d8ccb2}
+html.dark .opt-row{border-top-color:#3d311c}
+html.dark .seg button{background:#1a1610;border-color:#4a3a1c;color:#f3e7c9}
+html.dark .seg button.sel{background:linear-gradient(135deg,#c99b42,#9b6b1b);color:#fff}
 /* home greeting */
-.home-greet{text-align:center;margin:-4px 52px 14px 0;padding:10px;border-radius:16px;background:linear-gradient(135deg,#fffaf0,#f6ead0);border:1px solid #e3cf9f;box-shadow:0 3px 10px #6e531514}
+.home-greet{text-align:center;margin:-4px 56px 14px 56px;padding:10px;border-radius:16px;background:linear-gradient(135deg,#fffaf0,#f6ead0);border:1px solid #e3cf9f;box-shadow:0 3px 10px #6e531514}
 .home-greet .hg-main{font-size:21px;font-weight:900;color:#8a611b}
 .home-greet .hg-sub{font-size:13px;color:#6e6a61;margin-top:4px}
 /* gold toast */
@@ -154,9 +183,9 @@ window.__elsGreeting=function(d){d=d||new Date();const h=d.getHours(),day=d.getD
  if(h>=21)return['לילה טוב אלחנן 🌙','עוד רגע סוגרים את היום'];
  return['מאוחר, אלחנן 🌙','לא שוכחים גם לישון 😴']};
 (function(){const sp=document.getElementById('elsSplash');try{document.getElementById('spLogo').src=document.querySelector('header .brand-logo').src;const g=__elsGreeting();document.getElementById('spMain').textContent=g[0];document.getElementById('spSub').textContent=g[1]}catch(e){}
- let reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ let reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('no-anim')}catch(e){}let U={};try{U=JSON.parse(localStorage.getItem('els_ui')||'{}')||{}}catch(e){}if(U.splash===false){sp.remove();return}const secs=Number(U.splashSec)>0?Number(U.splashSec):1.3;
  let done=false;const close=()=>{if(done)return;done=true;sp.classList.add('out');setTimeout(()=>{sp.remove()},400)};
- sp.addEventListener('click',close);setTimeout(close,reduce?700:1300)})();
+ sp.addEventListener('click',close);setTimeout(close,secs*1000)})();
 </script>
 <main>
 <section id="home">
@@ -357,7 +386,7 @@ window.__elsGreeting=function(d){d=d||new Date();const h=d.getHours(),day=d.getD
     <label>להזכיר ספירת מלאי אחרי כמה ימים?</label><input type="number" id="setCountDays" min="1" max="30" onchange="saveSettings()">
     <label>להזכיר גיבוי אחרי כמה ימים?</label><input type="number" id="setBackupDays" min="1" max="60" onchange="saveSettings()">
     <label>להתריע שמוצר עומד להיגמר כשנשארו עד כמה יחידות?</label><input type="number" id="setLow" min="0" max="50" onchange="saveSettings()">
-    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21.3</div>
+    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21.4</div>
   </div>
 </section>
 
@@ -1654,7 +1683,7 @@ renderTakeVisualPicker();renderEnhancementPanels();
 // v21.1: app lock (code with 0-9 * #, optional fingerprint). Off by default.
 (function(){
  const g=id=>document.getElementById(id);
- const KEY='els_lock',AWAY_MS=60000;
+ const KEY='els_lock';const awayMs=()=>{try{const u=JSON.parse(localStorage.getItem('els_ui')||'{}')||{};return u.relockSec===undefined?60000:Math.max(0,Number(u.relockSec)||0)*1000}catch(e){return 60000}};
  const read=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}};
  const write=v=>{try{localStorage.setItem(KEY,JSON.stringify(v));return true}catch(e){alert('לא הצלחתי לשמור את הגדרות הנעילה.');return false}};
  const enabled=()=>{const l=read();return !!(l.on&&l.hash)};
@@ -1685,7 +1714,7 @@ renderTakeVisualPicker();renderEnhancementPanels();
 
  // re-lock on open and after the app was in the background for over a minute
  let hiddenAt=0;
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>AWAY_MS&&!document.documentElement.classList.contains('els-locked'))lockNow()});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt=Date.now();else if(hiddenAt&&awayMs()>0&&Date.now()-hiddenAt>awayMs()&&!document.documentElement.classList.contains('els-locked'))lockNow()});
  window.addEventListener('pageshow',e=>{if(e.persisted)lockNow()});
 
  // ---------- code entry modal (settings) ----------
@@ -1702,7 +1731,7 @@ renderTakeVisualPicker();renderEnhancementPanels();
   if(!enabled()){h+='<button class="primary" type="button" style="width:100%" onclick="lockEnable()">🔒 הפעלת נעילה וקביעת קוד</button><p class="hint">אחרי קביעת הקוד תוכל לחבר גם טביעת אצבע. חשוב לזכור את הקוד: אין דרך לשחזר אותו.</p>'}
   else{h+='<button class="secondary" type="button" style="width:100%;margin-top:8px" onclick="lockChangeCode()">🔢 שינוי הקוד</button>';
    h+=fpOn()?'<button class="secondary" type="button" style="width:100%;margin-top:8px" onclick="lockFpOff()">👆 ניתוק טביעת האצבע</button>':'<button class="secondary" type="button" style="width:100%;margin-top:8px" onclick="lockFpOn()">👆 חיבור טביעת אצבע</button>';
-   h+='<button class="del" type="button" style="width:100%;margin-top:14px;padding:13px" onclick="lockDisable()">🔓 ביטול נעילה לגמרי</button><p class="hint">האפליקציה ננעלת בכל פתיחה, וגם כשחוזרים אליה אחרי יותר מדקה ברקע.</p>'}
+   h+='<button class="del" type="button" style="width:100%;margin-top:14px;padding:13px" onclick="lockDisable()">🔓 ביטול נעילה לגמרי</button>'}
   body.innerHTML=h}
  window.openLockSettings=function(){renderLockSettings();g('lockSettingsModal').classList.remove('hidden')};
  window.closeLockSettings=function(){g('lockSettingsModal').classList.add('hidden')};
@@ -1722,7 +1751,7 @@ renderTakeVisualPicker();renderEnhancementPanels();
 @keyframes elsRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes elsPop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @keyframes elsFade{from{opacity:0}to{opacity:1}}
-@keyframes elsShine{0%,72%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(240%) skewX(-18deg)}}
+@keyframes elsShine{0%,58%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(240%) skewX(-18deg)}}
 @keyframes elsPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 #d3333355}50%{transform:scale(1.15);box-shadow:0 0 0 6px #d3333300}}
 .els-screen-in{animation:elsScreenIn .28s cubic-bezier(.2,.7,.2,1) both}
 .els-rise{animation:elsRise .32s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--els-i,0)*40ms)}
@@ -1732,7 +1761,7 @@ button{transition:transform .1s ease}
 button:active:not(:disabled){transform:scale(.97)}
 .els-shine{position:relative;display:block;overflow:hidden;border-radius:12px;max-width:560px;margin:0 auto 4px}
 .els-shine>img{margin:0 auto!important}
-.els-shine::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,236,170,.55),transparent);animation:elsShine 6.5s ease-in-out infinite}
+.els-shine::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,236,170,.55),transparent);animation:elsShine var(--els-shine-dur,2.5s) ease-in-out infinite}
 #bellCount:not(.hidden){animation:elsPulse 2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.els-screen-in,.els-rise,.modal:not(.hidden),.modal:not(.hidden)>.modal-card,#bellCount{animation:none!important}.els-shine::after{display:none}button:active:not(:disabled){transform:none}}
 </style>
@@ -1744,7 +1773,7 @@ button:active:not(:disabled){transform:scale(.97)}
  const SUCCESS=['ההנחה נשמרה','הלקיחה נרשמה','המבצע נמכר','המבצע נשמר.','המכירה נרשמה','הנעילה בוטלה.','הנעילה פעילה.','הקוד שונה.','הקנייה נשמרה בהצלחה','הקנייה עודכנה בהצלחה','השחזור הושלם','התמונה הערוכה נשמרה','טביעת האצבע חוברה.','טביעת האצבע נותקה','נשמר. בקופה צריך להיות','ספירת המלאי נשמרה','עריכת המלאי נשמרה','פרטי המוצר עודכנו.','קובץ הגיבוי נוצר'];
  const nativeAlert=window.alert.bind(window);let tEl=null,tTimer=null;
  function toast(msg){if(tEl){tEl.remove();clearTimeout(tTimer)}const el=document.createElement('div');el.className='els-toast';el.setAttribute('role','status');el.textContent='✓ '+msg;document.body.appendChild(el);tEl=el;requestAnimationFrame(()=>el.classList.add('show'));
-  const hide=()=>{el.classList.remove('show');setTimeout(()=>{el.remove();if(tEl===el)tEl=null},300)};el.addEventListener('click',()=>{clearTimeout(tTimer);hide()});tTimer=setTimeout(hide,msg.length>45?5000:1700)}
+  const hide=()=>{el.classList.remove('show');setTimeout(()=>{el.remove();if(tEl===el)tEl=null},300)};el.addEventListener('click',()=>{clearTimeout(tTimer);hide()});const D={short:[1200,3500],normal:[1700,5000],long:[3000,8000]};let td='normal';try{td=(JSON.parse(localStorage.getItem('els_ui')||'{}')||{}).toast||'normal'}catch(e){}const dd=D[td]||D.normal;tTimer=setTimeout(hide,msg.length>45?dd[1]:dd[0])}
  window.alert=function(m){const t=String(m==null?'':m);if(SUCCESS.some(p=>t.startsWith(p)))toast(t);else nativeAlert(t)};
  window.__elsToast=toast;
 
@@ -1770,16 +1799,68 @@ button:active:not(:disabled){transform:scale(.97)}
  const M={snd:mk('setModalSnd','🔔 צלילים',sSnd),vib:mk('setModalVib','📳 רטט',sVib),rem:mk('setModalRem','⏰ תזכורות',sRem),look:mk('setModalLook','🎨 מראה ורקע',look),about:mk('setModalAbout','ℹ️ אודות',about)};
  if(sLock)sLock.style.display='none';
  const tiles=document.createElement('div');tiles.className='set-tiles';
- const T=[['🔒','אבטחה ונעילה','קוד וטביעת אצבע',"openLockSettings()"],['🎨','מראה ורקע','רגיל / כהה שחור-זהב',"__openSet('look')"],['🔔','צלילים','סוג צליל ועוצמה',"__openSet('snd')"],['📳','רטט','רטט בלחיצה ואורך',"__openSet('vib')"],['⏰','תזכורות','ספירה, גיבוי, מלאי נמוך',"__openSet('rem')"],['🛡️','גיבוי נתונים','יצירה, שליחה ושחזור',"show('backup')"],['ℹ️','אודות','גרסת האפליקציה',"__openSet('about')"]];
- tiles.innerHTML=T.map((t,i)=>'<button type="button" class="action'+(i===T.length-1?' wide':'')+'" onclick="'+t[3]+'"><span class="ico">'+t[0]+'</span><strong>'+t[1]+'</strong><small>'+t[2]+'</small></button>').join('');
+ const T=[['🔒','אבטחה ונעילה','קוד, טביעת אצבע ומתי לנעול',"openLockSettings()"],['🎨','מראה ורקע','צבעים, ברק, פתיחה, ברכה וטקסט',"__openSet('look')"],['🔔','צלילים','צליל, עוצמה והודעות זהובות',"__openSet('snd')"],['📳','רטט','רטט בלחיצה ואורכו',"__openSet('vib')"],['⏰','תזכורות','ספירה, גיבוי ומלאי נמוך',"__openSet('rem')"],['🛡️','גיבוי נתונים','יצירה, שליחה ושחזור',"show('backup')"],['ℹ️','אודות','גרסת האפליקציה',"__openSet('about')"]];
+ tiles.innerHTML=T.map((t,i)=>'<button type="button" class="action" onclick="'+t[3]+'"><span class="ico">'+t[0]+'</span><span><strong>'+t[1]+'</strong><small>'+t[2]+'</small></span></button>').join('');
  const nb=set.querySelector('.navback');nb.after(tiles);
  window.__openSet=function(k){if(k==='look')applyTheme(curTheme());M[k].classList.remove('hidden')};
 })();
 </script>
 <script>
+// v21.4: personal display settings (defaults keep everything as it was).
+(function(){
+ const g=id=>document.getElementById(id),H=document.documentElement;
+ const DEF={shine:'normal',anim:true,splash:true,splashSec:1.3,greet:true,text:'normal',toast:'normal',relockSec:60};
+ const get=()=>{let u={};try{u=JSON.parse(localStorage.getItem('els_ui')||'{}')||{}}catch(e){}return Object.assign({},DEF,u)};
+ const put=(k,v)=>{const u=get();u[k]=v;try{localStorage.setItem('els_ui',JSON.stringify(u))}catch(e){}apply();paint()};
+ function apply(){const u=get();H.classList.toggle('no-anim',u.anim===false);H.classList.toggle('no-greet',u.greet===false);H.classList.toggle('big-text',u.text==='big');H.classList.toggle('shine-off',u.shine==='off');H.style.setProperty('--els-shine-dur',({fast:'1.6s',slow:'6.5s'})[u.shine]||'2.5s')}
+ window.__ui={get,put};
+ const seg=(key,opts)=>'<div class="seg">'+opts.map(o=>'<button type="button" data-k="'+key+'" data-v="'+o[0]+'">'+o[1]+'</button>').join('')+'</div>';
+ const row=(t,h,c)=>'<div class="opt-row"><b>'+t+'</b><p class="hint">'+h+'</p>'+c+'</div>';
+ const splashOpts=[['1.3','כשנייה']].concat([2,3,4,5,6,7,8,9,10].map(n=>[String(n),n+' שנ׳']));
+ const relockOpts=[['0','רק בפתיחה'],['5','5 שנ׳'],['10','10 שנ׳'],['30','30 שנ׳'],['60','דקה'],['300','5 דק׳'],['900','15 דק׳']];
+ function paint(){const u=get();document.querySelectorAll('.seg button[data-k]').forEach(b=>{const k=b.dataset.k,v=b.dataset.v;let cur=u[k];if(k==='splashOn'){cur=u.splash?'on':'off'}else if(k==='animOn'){cur=u.anim?'on':'off'}else if(k==='greetOn'){cur=u.greet?'on':'off'}b.classList.toggle('sel',String(cur)===v)});
+  const sr=g('optSplashSecs');if(sr)sr.style.display=u.splash?'':'none';const ci=g('relockCustom');if(ci&&document.activeElement!==ci)ci.value=u.relockSec}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.seg button[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
+  if(k==='splashOn')put('splash',v==='on');else if(k==='animOn')put('anim',v==='on');else if(k==='greetOn')put('greet',v==='on');else if(k==='splashSec'||k==='relockSec')put(k,Number(v));else put(k,v);
+  if(window.__elsToast&&k!=='toast')__elsToast('נשמר');else if(window.__elsToast)__elsToast('נשמר – כך תיראה הודעה זהובה')});
+
+ // explanations on top of every settings window
+ const EXPL={setModalSnd:'כאן קובעים אם יהיה צליל בכל לחיצה, איזה צליל ובאיזו עוצמה, וכמה זמן ההודעות הזהובות ("✓ נשמר") נשארות על המסך.',setModalVib:'כאן קובעים אם הטלפון ירטוט בכל לחיצה, וכמה חזק. בשמירה הרטט כפול.',setModalRem:'כאן קובעים אחרי כמה ימים להזכיר לך לספור מלאי ולגבות, ומתי מוצר נחשב "עומד להיגמר".',setModalLook:'כאן קובעים איך האפליקציה נראית: צבעים, ברק הזהב על הלוגו, תנועות, מסך הפתיחה, הברכה וגודל הטקסט. כל שינוי נשמר מיד.',setModalAbout:'פרטי הגרסה שמותקנת אצלך עכשיו.'};
+ Object.keys(EXPL).forEach(id=>{const m=g(id);if(!m)return;const body=m.querySelector('.set-body');if(!body||body.querySelector('.set-explain'))return;const d=document.createElement('div');d.className='set-explain';d.textContent=EXPL[id];body.insertBefore(d,body.firstChild)});
+
+ // look & background: extra options under the colour choice
+ const lookBody=g('setModalLook')&&g('setModalLook').querySelector('.set-body .section');
+ if(lookBody){const w=document.createElement('div');w.innerHTML=
+  row('✨ מהירות ברק הזהב','כמה מהר הברק עובר על הלוגו.',seg('shine',[['fast','מהיר'],['normal','רגיל'],['slow','איטי'],['off','כבוי']]))+
+  row('🎬 תנועות ואנימציות','החלקה בין מסכים, קוביות שעולות, מספרים רצים וכפתורים שנלחצים.',seg('animOn',[['on','פועל'],['off','כבוי']]))+
+  row('🚀 מסך פתיחה','הלוגו והברכה כשפותחים את האפליקציה. לחיצה על המסך תמיד סוגרת אותו מיד.',seg('splashOn',[['on','פועל'],['off','כבוי']])+'<div id="optSplashSecs" style="margin-top:8px"><p class="hint" style="margin:0 0 6px">כמה זמן להציג:</p>'+seg('splashSec',splashOpts)+'</div>')+
+  row('👋 ברכה במסך הבית','"בוקר טוב אלחנן" ושאר הברכות לפי השעה.',seg('greetOn',[['on','פועלת'],['off','כבויה']]))+
+  row('🔠 גודל טקסט','"גדול" מגדיל את כל האפליקציה מעט, לקריאה נוחה יותר.',seg('text',[['normal','רגיל'],['big','גדול']]));
+  const first=lookBody.querySelector('.theme-opt');const head=document.createElement('div');head.className='opt-row';head.innerHTML='<b>🎨 צבעים</b>';lookBody.insertBefore(head,lookBody.querySelector('.hint'));lookBody.appendChild(w)}
+
+ // sounds: gold message duration
+ const sndBody=g('setModalSnd')&&g('setModalSnd').querySelector('.set-body .section');
+ if(sndBody){const w=document.createElement('div');w.innerHTML=row('✉️ משך ההודעות הזהובות','כמה זמן הודעת "✓ נשמר" נשארת על המסך לפני שהיא נעלמת. לחיצה עליה תמיד סוגרת אותה.',seg('toast',[['short','קצר'],['normal','רגיל'],['long','ארוך']]));sndBody.appendChild(w)}
+
+ // lock window: when to lock again (presets or any number of seconds)
+ const lockCard=g('lockSettingsModal')&&g('lockSettingsModal').querySelector('.modal-card');
+ if(lockCard){const w=document.createElement('div');w.className='section';w.style.marginTop='12px';w.innerHTML=row('⏱️ מתי לנעול שוב','האפליקציה תמיד ננעלת בפתיחה. כאן קובעים אחרי כמה זמן ברקע היא תינעל גם כשחוזרים אליה.',seg('relockSec',relockOpts)+'<p class="hint" style="margin:10px 0 0">או מספר שניות משלך (0 = רק בפתיחה):</p><div class="num-row"><input id="relockCustom" type="number" min="0" max="86400" step="1" inputmode="numeric"><button type="button" class="secondary" style="margin:0" id="relockSave">שמירה</button></div>')+'<p class="hint">חל רק כשהנעילה פעילה.</p>';
+  lockCard.querySelector('#lockSettingsBody').after(w);
+  g('relockSave').addEventListener('click',()=>{const v=Number(g('relockCustom').value);if(!Number.isFinite(v)||v<0||!Number.isInteger(v)){alert('כתוב מספר שניות שלם (0 = רק בפתיחה).');return}put('relockSec',v);if(window.__elsToast)__elsToast('נשמר')})}
+
+ const _ol=window.openLockSettings;window.openLockSettings=function(){_ol.apply(this,arguments);paint()};
+ const _os=window.__openSet;window.__openSet=function(k){_os.apply(this,arguments);paint()};
+ // back up these settings with the rest
+ const _xb=window.__extraBackup,_xr=window.__extraRestore;
+ window.__extraBackup=function(){const o=_xb?_xb():{};['els_ui','els_theme'].forEach(k=>{const r=localStorage.getItem(k);if(r!==null){try{o[k]=k==='els_theme'?r:JSON.parse(r)}catch(e){}}});return o};
+ window.__extraRestore=function(x){if(_xr)_xr(x);if(!x||typeof x!=='object')return;try{if(x.els_ui!==undefined)localStorage.setItem('els_ui',JSON.stringify(x.els_ui));if(x.els_theme!==undefined)localStorage.setItem('els_theme',String(x.els_theme))}catch(e){}apply()};
+ apply();paint();
+})();
+</script>
+<script>
 // v21.2: gentle motion only; no data or logic changes.
 (function(){
- const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+ const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('no-anim')}catch(e){return false}};
  // logo shine (header and lock screen)
  ['header .brand-logo','#lkLogo'].forEach(sel=>{const img=document.querySelector(sel);if(!img||img.parentElement.classList.contains('els-shine'))return;const w=document.createElement('span');w.className='els-shine';if(sel==='#lkLogo'){w.style.maxWidth='420px';w.style.margin='10px auto 18px'}img.parentNode.insertBefore(w,img);w.appendChild(img)});
  // running numbers on money cubes
