@@ -46,7 +46,7 @@ label{display:block;font-size:13px;color:#514b40;margin:12px 0 6px}input{width:1
 <style>#stockDeleteConfirmModal.hidden{display:none!important}</style>
 <script>try{var __lk=JSON.parse(localStorage.getItem('els_lock')||'{}');if(__lk&&__lk.on&&__lk.hash)document.documentElement.classList.add('els-locked')}catch(e){}</script>
 <style>
-html.els-locked body>*:not(#lockScreen){visibility:hidden!important}
+html.els-locked body>*:not(#lockScreen):not(#elsSplash):not(.els-toast){visibility:hidden!important}
 #lockScreen{display:none;position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#fffdf8,#eee8dc 70%,#e8dfcf);overflow:auto;direction:rtl;text-align:center;padding:24px 18px 30px}
 html.els-locked #lockScreen{display:block}
 #lockScreen .lk-logo{display:block;width:100%;max-width:420px;height:auto;margin:10px auto 18px;border-radius:12px}
@@ -61,6 +61,68 @@ html.els-locked #lockScreen{display:block}
 .lk-pad button.lk-ok{grid-column:1/-1;background:linear-gradient(135deg,#c99b42,#9b6b1b);color:#fff;font-size:20px}
 .lk-msg{min-height:24px;margin:10px 0;color:#bd3434;font-weight:700}
 .lk-link{background:none;border:0;color:#7b5718;text-decoration:underline;margin-top:16px;font-size:15px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<script>try{if(localStorage.getItem('els_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}</script>
+<style id="v213css">
+/* splash */
+#elsSplash{position:fixed;inset:0;z-index:2147483500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:radial-gradient(circle at 50% 42%,#2a2010 0%,#0c0a07 62%,#050403 100%);transition:opacity .35s ease}
+#elsSplash.out{opacity:0;pointer-events:none}
+#elsSplash .els-shine{width:min(86vw,440px);margin:0 0 14px;border-radius:14px;box-shadow:0 0 0 1px #c99b4255,0 0 60px #c99b4240}
+#elsSplash img{display:block;width:100%;height:auto;border-radius:14px}
+#elsSplash .sp-main{font-size:24px;font-weight:900;color:#f0cf7f;text-align:center}
+#elsSplash .sp-sub{font-size:14px;color:#c9b88f;text-align:center}
+@keyframes elsSplashIn{from{opacity:0;transform:scale(.92);filter:brightness(.6)}to{opacity:1;transform:none;filter:none}}
+@keyframes elsSplashText{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#elsSplash .els-shine{animation:elsSplashIn .6s cubic-bezier(.2,.8,.2,1) both}
+#elsSplash .sp-main{animation:elsSplashText .45s .25s ease-out both}
+#elsSplash .sp-sub{animation:elsSplashText .45s .38s ease-out both}
+/* home greeting */
+.home-greet{text-align:center;margin:-4px 52px 14px 0;padding:10px;border-radius:16px;background:linear-gradient(135deg,#fffaf0,#f6ead0);border:1px solid #e3cf9f;box-shadow:0 3px 10px #6e531514}
+.home-greet .hg-main{font-size:21px;font-weight:900;color:#8a611b}
+.home-greet .hg-sub{font-size:13px;color:#6e6a61;margin-top:4px}
+/* gold toast */
+.els-toast{position:fixed;left:50%;bottom:22px;z-index:2147483600;transform:translate(-50%,20px);opacity:0;width:min(92vw,460px);padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,#d3a648,#9b6b1b);color:#fff;font-weight:700;font-size:15px;line-height:1.55;text-align:center;white-space:pre-line;box-shadow:0 10px 30px #3a28084d;transition:opacity .25s ease,transform .25s ease;cursor:pointer}
+.els-toast.show{opacity:1;transform:translate(-50%,0)}
+/* settings tiles */
+.set-tiles{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:14px 0}
+.set-tiles .action{text-align:center}
+.set-tiles .action.wide{grid-column:1/-1;min-height:84px}
+.set-modal .section{border:0;box-shadow:none;padding:4px 0;margin:6px 0;background:transparent}
+.set-modal .section>h2{display:none}
+.theme-opt{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;padding:16px;border-radius:14px;border:2px solid var(--line);background:#fff;text-align:right;font-size:16px;font-weight:700;color:#30291d}
+.theme-opt .sw{flex:0 0 44px;height:44px;border-radius:12px;border:1px solid #0002}
+.theme-opt.sel{border-color:var(--gold);background:#fff9e9}
+@media (prefers-reduced-motion:reduce){#elsSplash .els-shine,#elsSplash .sp-main,#elsSplash .sp-sub{animation:none}.els-toast{transition:none}}
+/* dark black & gold */
+html.dark{color-scheme:dark}
+html.dark body{background:linear-gradient(160deg,#0d0b08,#15110b 70%,#1b160e);color:#efe6d2}
+html.dark header{background:linear-gradient(135deg,#120f0a,#1d170e);border-bottom-color:#4a3a1c;box-shadow:none}
+html.dark h1,html.dark h3,html.dark .itemname,html.dark .modal-card,html.dark .modal-card h2{color:#f3e7c9}
+html.dark .sub,html.dark .hint,html.dark .metric small,html.dark .action small,html.dark .itemdetails,html.dark label,html.dark .empty,html.dark footer{color:#b9ad96}
+html.dark .section,html.dark .metric,html.dark .item,html.dark .edit-line,html.dark .searchbar,html.dark .product-visual-card,html.dark .modal-card,html.dark .alertsheet,html.dark .alertsheet-head{background:#1a1610;border-color:#3d311c;color:#efe6d2}
+html.dark .action{background:linear-gradient(145deg,#211b12,#17130d);border-color:#4a3a1c;color:#f3e7c9;box-shadow:0 4px 12px #0006}
+html.dark .section h2{color:#e2b85a}
+html.dark .metric b{color:#e8bf62}
+html.dark .calc,html.dark .history-detail,html.dark .invtotal,html.dark .cash-main{background:#221b11;border-color:#4a3a1c;color:#e9dcc0}
+html.dark input,html.dark select,html.dark textarea{background:#120f0a;border-color:#4a3a1c;color:#f3e7c9}
+html.dark .searchbar input{background:transparent!important}
+html.dark .secondary,html.dark .pill,html.dark .chip{background:#2a2213;color:#f0d79a;border-color:#5a4520}
+html.dark .del{background:#3a1715;color:#ffb4ab}
+html.dark .bell{background:#2a2213;color:#f0d79a}
+html.dark .modal{background:#000b}
+html.dark .wrow{border-bottom-color:#2e2618}
+html.dark .alertsheet-handle{background:#2a2213;color:#f0d79a}
+html.dark .product-visual-card.selected,html.dark .theme-opt.sel{background:#2a2213;border-color:#c99b42}
+html.dark .theme-opt{background:#1a1610;border-color:#3d311c;color:#f3e7c9}
+html.dark .home-greet{background:linear-gradient(135deg,#1f1a10,#2a2010);border-color:#5a4520}
+html.dark .home-greet .hg-main{color:#f0cf7f}html.dark .home-greet .hg-sub{color:#c9b88f}
+html.dark #lockScreen{background:linear-gradient(160deg,#0d0b08,#15110b 70%,#1b160e)}
+html.dark #lockScreen h1{color:#f3e7c9}
+html.dark .lk-fp,html.dark .lk-box,html.dark .lk-pad button:not(.lk-ok){background:#1a1610;border-color:#4a3a1c;color:#f3e7c9}
+html.dark .lk-alt{background:#2a2213;border-color:#5a4520;color:#f0d79a}
+html.dark .lk-link{color:#e2b85a}
+html.dark .green{color:#5fd38f}html.dark .redtxt{color:#ff8a80}
 </style>
 </head>
 <body>
@@ -82,8 +144,23 @@ html.els-locked #lockScreen{display:block}
  </div>
 </div>
 <script>try{document.getElementById('lkLogo').src=document.querySelector('header .brand-logo').src}catch(e){}</script>
+<div id="elsSplash" aria-hidden="true"><span class="els-shine"><img id="spLogo" alt=""></span><div class="sp-main" id="spMain"></div><div class="sp-sub" id="spSub"></div></div>
+<script>
+window.__elsGreeting=function(d){d=d||new Date();const h=d.getHours(),day=d.getDay();
+ if((day===5&&h>=12)||(day===6&&h<20))return['שבת שלום אלחנן 🕯️','שבת מנוחה ושלווה'];
+ if(h>=5&&h<12)return['בוקר טוב אלחנן ☀️','שיהיה יום מוצלח בקיוסק'];
+ if(h>=12&&h<17)return['צהריים טובים אלחנן 🌤️','איך עובר עליך היום?'];
+ if(h>=17&&h<21)return['ערב טוב אלחנן 🌇','איך עבר עליך היום?'];
+ if(h>=21)return['לילה טוב אלחנן 🌙','עוד רגע סוגרים את היום'];
+ return['מאוחר, אלחנן 🌙','לא שוכחים גם לישון 😴']};
+(function(){const sp=document.getElementById('elsSplash');try{document.getElementById('spLogo').src=document.querySelector('header .brand-logo').src;const g=__elsGreeting();document.getElementById('spMain').textContent=g[0];document.getElementById('spSub').textContent=g[1]}catch(e){}
+ let reduce=false;try{reduce=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ let done=false;const close=()=>{if(done)return;done=true;sp.classList.add('out');setTimeout(()=>{sp.remove()},400)};
+ sp.addEventListener('click',close);setTimeout(close,reduce?700:1300)})();
+</script>
 <main>
 <section id="home">
+  <div id="homeGreet" class="home-greet"><div class="hg-main"></div><div class="hg-sub"></div></div>
   <h1>ניהול המכירה שלי</h1><p class="sub">כל מה שצריך לניהול הקיוסק – פשוט וברור</p><button type="button" class="bell" onclick="openAlerts()" aria-label="התראות">🔔<span id="bellCount" class="bellcount hidden"></span></button>
   <div class="grid">
     <button class="action" onclick="show('add')"><span class="ico">➕</span><strong>הוספת מלאי</strong><small>רישום קנייה חדשה</small></button>
@@ -280,7 +357,7 @@ html.els-locked #lockScreen{display:block}
     <label>להזכיר ספירת מלאי אחרי כמה ימים?</label><input type="number" id="setCountDays" min="1" max="30" onchange="saveSettings()">
     <label>להזכיר גיבוי אחרי כמה ימים?</label><input type="number" id="setBackupDays" min="1" max="60" onchange="saveSettings()">
     <label>להתריע שמוצר עומד להיגמר כשנשארו עד כמה יחידות?</label><input type="number" id="setLow" min="0" max="50" onchange="saveSettings()">
-    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21.2</div>
+    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21.3</div>
   </div>
 </section>
 
@@ -1598,7 +1675,7 @@ renderTakeVisualPicker();renderEnhancementPanels();
  // ---------- lock screen ----------
  const ls={v:'',empty:'לחץ כאן להקלדת הקוד'};
  let unlocking=false;
- function lockNow(){if(!enabled())return;document.documentElement.classList.add('els-locked');ls.v='';showBox(g('lkBox'),'',ls.empty);g('lkMsg').textContent='';g('lkPadWrap').style.display='none';if(fpOn()&&fpSupported()){lockShowMain();setTimeout(()=>{if(document.visibilityState==='visible')lockFingerprint(true)},350)}else lockShowCode()}
+ function lockNow(){if(!enabled())return;document.documentElement.classList.add('els-locked');ls.v='';showBox(g('lkBox'),'',ls.empty);g('lkMsg').textContent='';g('lkPadWrap').style.display='none';if(fpOn()&&fpSupported()){lockShowMain();setTimeout(()=>{if(document.visibilityState==='visible')lockFingerprint(true)},document.getElementById('elsSplash')?1500:350)}else lockShowCode()}
  function unlock(){document.documentElement.classList.remove('els-locked');ls.v='';try{refresh()}catch(e){}}
  window.lockShowMain=function(){g('lkMain').style.display='';g('lkCode').style.display='none'};
  window.lockShowCode=function(){g('lkMain').style.display='none';g('lkCode').style.display='';g('lkBackFp').style.display=fpOn()&&fpSupported()?'':'none'};
@@ -1660,6 +1737,46 @@ button:active:not(:disabled){transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.els-screen-in,.els-rise,.modal:not(.hidden),.modal:not(.hidden)>.modal-card,#bellCount{animation:none!important}.els-shine::after{display:none}button:active:not(:disabled){transform:none}}
 </style>
 <script>
+// v21.3: gold confirmations, home greeting, black & gold theme, settings tiles.
+(function(){
+ const g=id=>document.getElementById(id);
+ /* gold confirmations: only plain success messages; questions, warnings and errors stay as before */
+ const SUCCESS=['ההנחה נשמרה','הלקיחה נרשמה','המבצע נמכר','המבצע נשמר.','המכירה נרשמה','הנעילה בוטלה.','הנעילה פעילה.','הקוד שונה.','הקנייה נשמרה בהצלחה','הקנייה עודכנה בהצלחה','השחזור הושלם','התמונה הערוכה נשמרה','טביעת האצבע חוברה.','טביעת האצבע נותקה','נשמר. בקופה צריך להיות','ספירת המלאי נשמרה','עריכת המלאי נשמרה','פרטי המוצר עודכנו.','קובץ הגיבוי נוצר'];
+ const nativeAlert=window.alert.bind(window);let tEl=null,tTimer=null;
+ function toast(msg){if(tEl){tEl.remove();clearTimeout(tTimer)}const el=document.createElement('div');el.className='els-toast';el.setAttribute('role','status');el.textContent='✓ '+msg;document.body.appendChild(el);tEl=el;requestAnimationFrame(()=>el.classList.add('show'));
+  const hide=()=>{el.classList.remove('show');setTimeout(()=>{el.remove();if(tEl===el)tEl=null},300)};el.addEventListener('click',()=>{clearTimeout(tTimer);hide()});tTimer=setTimeout(hide,msg.length>45?5000:1700)}
+ window.alert=function(m){const t=String(m==null?'':m);if(SUCCESS.some(p=>t.startsWith(p)))toast(t);else nativeAlert(t)};
+ window.__elsToast=toast;
+
+ /* greeting */
+ function paintGreeting(){const el=g('homeGreet');if(!el||!window.__elsGreeting)return;const x=__elsGreeting();el.querySelector('.hg-main').textContent=x[0];el.querySelector('.hg-sub').textContent=x[1]}
+ paintGreeting();setInterval(paintGreeting,60000);
+
+ /* theme */
+ const meta=document.querySelector('meta[name="theme-color"]');
+ function applyTheme(t){document.documentElement.classList.toggle('dark',t==='dark');if(meta)meta.setAttribute('content',t==='dark'?'#0d0b08':'#17130d');document.querySelectorAll('.theme-opt').forEach(b=>b.classList.toggle('sel',b.dataset.t===t))}
+ window.setTheme=function(t){t=t==='dark'?'dark':'light';try{localStorage.setItem('els_theme',t)}catch(e){}applyTheme(t)};
+ const curTheme=()=>{try{return localStorage.getItem('els_theme')==='dark'?'dark':'light'}catch(e){return'light'}};
+ applyTheme(curTheme());
+
+ /* settings tiles: same settings, each in its own window */
+ const set=g('settings');
+ function mk(id,title,inner){const m=document.createElement('div');m.id=id;m.className='modal hidden set-modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.innerHTML='<div class="modal-card"><div class="navback"><h2>'+title+'</h2><button class="secondary" type="button">סגירה</button></div><div class="set-body"></div></div>';m.querySelector('.navback button').addEventListener('click',()=>m.classList.add('hidden'));if(inner)m.querySelector('.set-body').appendChild(inner);document.body.appendChild(m);return m}
+ const secOf=id=>{const el=g(id);return el?el.closest('.section'):null};
+ const sVib=secOf('setVib'),sSnd=secOf('setSnd'),sRem=secOf('setCountDays'),sLock=secOf('lockStatus');
+ const ver=sRem?sRem.querySelector('.calc'):null;
+ const about=document.createElement('div');about.className='section';if(ver){about.appendChild(ver)}const ah=document.createElement('p');ah.className='hint';ah.textContent='ELCHANAN SALE – ניהול הקיוסק שלי';about.appendChild(ah);
+ const look=document.createElement('div');look.className='section';look.innerHTML='<p class="hint">בחר איך האפליקציה תיראה. אפשר להחליף מתי שרוצים.</p><button type="button" class="theme-opt" data-t="light" onclick="setTheme(\'light\')"><span class="sw" style="background:linear-gradient(135deg,#fffdf8,#f1e6ce)"></span>רגיל (ברירת מחדל)</button><button type="button" class="theme-opt" data-t="dark" onclick="setTheme(\'dark\')"><span class="sw" style="background:linear-gradient(135deg,#0d0b08,#c99b42)"></span>כהה שחור-זהב</button>';
+ const M={snd:mk('setModalSnd','🔔 צלילים',sSnd),vib:mk('setModalVib','📳 רטט',sVib),rem:mk('setModalRem','⏰ תזכורות',sRem),look:mk('setModalLook','🎨 מראה ורקע',look),about:mk('setModalAbout','ℹ️ אודות',about)};
+ if(sLock)sLock.style.display='none';
+ const tiles=document.createElement('div');tiles.className='set-tiles';
+ const T=[['🔒','אבטחה ונעילה','קוד וטביעת אצבע',"openLockSettings()"],['🎨','מראה ורקע','רגיל / כהה שחור-זהב',"__openSet('look')"],['🔔','צלילים','סוג צליל ועוצמה',"__openSet('snd')"],['📳','רטט','רטט בלחיצה ואורך',"__openSet('vib')"],['⏰','תזכורות','ספירה, גיבוי, מלאי נמוך',"__openSet('rem')"],['🛡️','גיבוי נתונים','יצירה, שליחה ושחזור',"show('backup')"],['ℹ️','אודות','גרסת האפליקציה',"__openSet('about')"]];
+ tiles.innerHTML=T.map((t,i)=>'<button type="button" class="action'+(i===T.length-1?' wide':'')+'" onclick="'+t[3]+'"><span class="ico">'+t[0]+'</span><strong>'+t[1]+'</strong><small>'+t[2]+'</small></button>').join('');
+ const nb=set.querySelector('.navback');nb.after(tiles);
+ window.__openSet=function(k){if(k==='look')applyTheme(curTheme());M[k].classList.remove('hidden')};
+})();
+</script>
+<script>
 // v21.2: gentle motion only; no data or logic changes.
 (function(){
  const reduce=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
@@ -1683,4 +1800,5 @@ button:active:not(:disabled){transform:scale(.97)}
 // v21.1: remove duplicate photo copies from stock counts and friend deals (product photos stay untouched).
 (function(){try{let a=false,b=false;(stockCounts||[]).forEach(c=>(c.items||[]).forEach(x=>{if(x&&x.photo!==undefined){delete x.photo;a=true}}));(friendDiscounts||[]).forEach(r=>{if(r&&r.photo!==undefined){delete r.photo;b=true}});if(a)localStorage.setItem('els_stockcounts',JSON.stringify(stockCounts));if(b)localStorage.setItem('els_frienddiscounts',JSON.stringify(friendDiscounts));}catch(e){console.error('v21.1 cleanup',e)}})();
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
 </body></html>
