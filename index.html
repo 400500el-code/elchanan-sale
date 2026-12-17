@@ -386,7 +386,7 @@ window.__elsGreeting=function(d){d=d||new Date();const h=d.getHours(),day=d.getD
     <label>להזכיר ספירת מלאי אחרי כמה ימים?</label><input type="number" id="setCountDays" min="1" max="30" onchange="saveSettings()">
     <label>להזכיר גיבוי אחרי כמה ימים?</label><input type="number" id="setBackupDays" min="1" max="60" onchange="saveSettings()">
     <label>להתריע שמוצר עומד להיגמר כשנשארו עד כמה יחידות?</label><input type="number" id="setLow" min="0" max="50" onchange="saveSettings()">
-    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21.5</div>
+    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21.6</div>
   </div>
 </section>
 
@@ -844,8 +844,7 @@ function openProduct(i){
  const p=products[i];if(!p)return;activeProductIndex=i;$('modalName').textContent=p.name;
  const bought=(p.qty||0)+(p.sold||0)+(p.taken||0);
  $('modalDetails').innerHTML=`<div class="section"><h2>תמונת המוצר</h2>${p.photo?`<img src="${p.photo}" alt="${esc(p.name)}" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;background:#f8f1e3">`:'<div class="empty">עדיין אין תמונה למוצר הזה.</div>'}<input id="productPhotoInput" type="file" accept="image/*" style="display:none" onchange="saveProductPhoto(this)"><input id="productCameraInput" type="file" accept="image/*" capture="environment" style="display:none" onchange="saveProductPhoto(this)"><div class="row"><button class="secondary" onclick="document.getElementById('productPhotoInput').click()">🖼️ בחירת תמונה מהגלריה</button><button class="secondary" onclick="document.getElementById('productCameraInput').click()">📷 צילום תמונה</button><button class="del" onclick="deleteProductPhoto()" ${p.photo?'':'disabled'}>מחיקת תמונה</button></div><small class="hint">בחירת תמונה פותחת את הגלריה; צילום תמונה פותח את המצלמה.</small></div><div class="cards">
- <div class="metric"><small>מחיר קנייה ליחידה</small><b>${money(p.cost)}</b></div><div class="metric"><small>מחיר מכירה ליחידה</small><b>${money(p.sell)}</b></div>
- <div class="metric"><small>כמות שנקנתה (מצטבר)</small><b>${bought}</b></div><div class="metric"><small>כרגע במלאי</small><b>${p.qty}</b></div>
+ <div class="metric"><small>מחיר קנייה ליחידה</small><b>${money(p.cost)}</b></div><div class="metric"><small>מחיר מכירה ליחידה</small><b>${money(p.sell)}</b>${Number(p.sell)>0?`<span class="hint" style="display:block;margin-top:3px;${(Number(p.sell)-Number(p.cost))/Number(p.sell)<0.2?'color:#c26a00;font-weight:700':''}">רווח ${Math.round((Number(p.sell)-Number(p.cost))/Number(p.sell)*100)}%</span>`:''}</div>  <div class="metric"><small>כמות שנקנתה (מצטבר)</small><b>${bought}</b></div><div class="metric"><small>כרגע במלאי</small><b>${p.qty}</b></div>
  <div class="metric"><small>נמכרו</small><b>${p.sold||0}</b></div><div class="metric"><small>נלקחו לעצמי</small><b>${p.taken||0}</b></div>
  <div class="metric"><small>רווח כולל: מה שכבר נמכר + מה שנשאר</small><b>${money((Number(p.realized)||0)+(p.sell-p.cost)*(Number(p.qty)||0))}</b></div><div class="metric"><small>רווח ממכירות שבוצעו</small><b>${money(p.realized||0)}</b></div></div>
  <details open class="section" style="margin-top:12px"><summary style="cursor:pointer;font-weight:800;padding:8px 2px">🧮 חישוב מכירה – פתיחה וסגירה</summary><div class="calc">עלות המלאי שנותר: <b>${money(p.cost*p.qty)}</b><br>הכנסה צפויה מהמלאי שנותר: <b>${money(p.sell*p.qty)}</b><br>רווח צפוי מהמלאי שנותר: <b>${money((p.sell-p.cost)*p.qty)}</b></div></details>
@@ -1163,11 +1162,11 @@ renderTakeVisualPicker();renderEnhancementPanels();
    window.askPaidFrom&&window.askPaidFrom(b);if(false&&confirm('שילמת על הקנייה הזאת ('+money(b.total)+') מהקופה?\n\nאישור = כן, שילמתי מהקופה\nביטול = לא, שילמתי מהכיס')){
     const all=readCash();all.push({id:'co_'+Date.now()+'_p',date:b.date||dateNow(),time:b.time||'',amount:Number(b.total)||0,reason:'קניית מלאי מספר '+b.number,business:false,kind:'purchase',purchaseNumber:b.number});writeCash(all);refresh();}}
  };
- window.askPaidFrom=function(b){window.__payB=b;$('payAmt').textContent=money(b.total);$('payModal').classList.remove('hidden');};
+ window.askPaidFrom=function(b){window.__payB=b;$('payAmt').textContent=money(b.total);const ps=$('paySplit');if(ps){ps.classList.add('hidden');$('splitTill').value='';$('splitPocket').value='';$('splitMsg').textContent=''}$('payModal').classList.remove('hidden');};
  window.payChoose=function(kind){const b=window.__payB;$('payModal').classList.add('hidden');if(!b)return;b.paidFrom=kind;
   if(kind==='till'){const all=readCash();all.push({id:'co_'+Date.now()+'_p',date:b.date||dateNow(),time:b.time||'',amount:Number(b.total)||0,reason:'קניית מלאי מספר '+b.number,business:false,kind:'purchase',purchaseNumber:b.number});writeCash(all);}
   window.__payB=null;save();refresh();};
- window.__cashNow=function(){return cashNow().now};
+ window.__cashNow=function(){return cashNow().now};window.__readCash=readCash;window.__writeCash=writeCash;
  const baseDelPurchase=delPurchase;
  delPurchase=function(i){const num=purchases[i]&&purchases[i].number;const len=purchases.length;baseDelPurchase(i);
   if(num&&purchases.length<len){const cur=readCash(),rest=cur.filter(x=>!(x.kind==='purchase'&&x.purchaseNumber===num));if(rest.length!==cur.length){writeCash(rest);refresh();}}};
@@ -1205,6 +1204,8 @@ renderTakeVisualPicker();renderEnhancementPanels();
  <p>סכום הקנייה: <b id="payAmt"></b></p>
  <button class="primary" type="button" style="width:100%;min-height:64px;font-size:19px;margin:8px 0" onclick="payChoose('till')">💵 מהקופה<br><small>הסכום יורד מ"בקופה צריך להיות"</small></button>
  <button class="secondary" type="button" style="width:100%;min-height:64px;font-size:19px;margin:8px 0" onclick="payChoose('pocket')">👛 מהכיס שלי<br><small>לא נוגע בקופה, נספר בהוצאות הקניות</small></button>
+ <button class="secondary" type="button" style="width:100%;min-height:64px;font-size:19px;margin:8px 0" onclick="paySplitOpen()">🔀 חצי-חצי<br><small>חלק מהקופה וחלק מהכיס</small></button>
+ <div id="paySplit" class="hidden" style="margin-top:6px"><label>כמה מהקופה? (₪)</label><input id="splitTill" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לדוגמה: 50"><label>כמה מהכיס? (₪)</label><input id="splitPocket" type="number" min="0" step="0.01" inputmode="decimal" placeholder="לדוגמה: 30"><div class="calc" id="splitMsg"></div><button class="primary" type="button" style="width:100%" onclick="paySplitSave()">שמירה</button></div>
 </div></div>
 <div id="noteModal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card">
  <div class="navback"><h2>📝 הערה על המוצר</h2><button class="secondary" type="button" onclick="closeNote()">סגירה</button></div>
@@ -1295,7 +1296,7 @@ renderTakeVisualPicker();renderEnhancementPanels();
  let invOpen=false;
  function renderInvTotal(){const box=$$('invoiceTotalBox');if(!box)return;const list=purchases.slice().sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||'')));const total=list.reduce((a,b)=>a+num(b.total),0);
   box.innerHTML='<button type="button" class="invtotal" onclick="toggleInvCompact()"><small>סך כל הקניות</small><b>'+money(total)+'</b><span class="hint">'+list.length+' קניות · '+(invOpen?'לחץ לסגירה':'לחץ לרשימה')+'</span></button>'+
-   '<div class="section'+(invOpen?'':' hidden')+'" id="invCompact">'+(list.length?list.map((b,k)=>'<div class="wrow"><div class="grow"><b>קנייה '+(k+1)+'</b><div class="hint">'+formatDate(b.date)+' · '+esc(b.place||'לא צוין')+(b.paidFrom==='till'?' · מהקופה':b.paidFrom==='pocket'?' · מהכיס':'')+'</div></div><b>'+money(num(b.total))+'</b></div>').join('')+'<div class="wrow"><div class="grow"><b>סך הכול</b></div><b>'+money(total)+'</b></div>':'<div class="empty">עדיין לא נרשמו קניות.</div>')+'</div>'}
+   '<div class="section'+(invOpen?'':' hidden')+'" id="invCompact">'+(list.length?list.map((b,k)=>'<div class="wrow"><div class="grow"><b>קנייה '+(k+1)+'</b><div class="hint">'+formatDate(b.date)+' · '+esc(b.place||'לא צוין')+(b.paidFrom==='till'?' · מהקופה':b.paidFrom==='pocket'?' · מהכיס':b.paidFrom==='split'?' · מהקופה '+money(b.paidTill)+' + מהכיס '+money(b.paidPocket):'')+'</div></div><b>'+money(num(b.total))+'</b></div>').join('')+'<div class="wrow"><div class="grow"><b>סך הכול</b></div><b>'+money(total)+'</b></div>':'<div class="empty">עדיין לא נרשמו קניות.</div>')+'</div>'}
  window.toggleInvCompact=function(){invOpen=!invOpen;renderInvTotal()};
  const _inv=renderInvoiceHistory;renderInvoiceHistory=function(){_inv.apply(this,arguments);renderInvTotal()};
 
@@ -1504,7 +1505,7 @@ renderTakeVisualPicker();renderEnhancementPanels();
   if(ch){try{writeCash(a)}catch(e){}}}
 
  function ledger(){const r={bit:0,transfer:0,self:0,other:0};let out=0;readCash().forEach(x=>{out+=num(x.amount);if(x.kind!=='purchase'&&r[x.type]!==undefined)r[x.type]+=num(x.amount)});return{by:r,out:out}}
- function pocketCalc(){const inv=purchases.reduce((a,b)=>a+num(b.total),0);const till=purchases.filter(b=>b.paidFrom==='till').reduce((a,b)=>a+num(b.total),0);const L=ledger();const returned=L.by.bit+L.by.transfer+L.by.self;const pocket=inv-till;return{inv:inv,till:till,pocket:pocket,by:L.by,returned:returned,left:pocket-returned}}
+ function pocketCalc(){const inv=purchases.reduce((a,b)=>a+num(b.total),0);const till=purchases.reduce((a,b)=>a+(b.paidFrom==='till'?num(b.total):b.paidFrom==='split'?num(b.paidTill):0),0);const L=ledger();const returned=L.by.bit+L.by.transfer+L.by.self;const pocket=inv-till;return{inv:inv,till:till,pocket:pocket,by:L.by,returned:returned,left:pocket-returned}}
 
  /* ---------- product types / sorting ---------- */
  const TLIST=['שתייה','חטיפים','שוקולד ועוגיות','חלווה','סוכריות','מזון','אחר'];
@@ -1861,8 +1862,8 @@ button:active:not(:disabled){transform:scale(.97)}
 // v21.5: what's new, backup sharing that always works, monthly report.
 (function(){
  const g=id=>document.getElementById(id),num=v=>Number(v)||0;
- const VER='v21.5';
- const NEWS={'v21.5':['🖼️ אייקון חדש: הלוגו שלם ולא נחתך','📲 "שלח גיבוי" עובד גם מתוך האפליקציה. אם הטלפון מסרב, הקובץ יורד לבד','✨ חלון "מה חדש" וכפתור באודות','🌗 מראה אוטומטי: שחור-זהב מ-19:00 עד 06:00','📊 "שלח דוח חודשי" בסיכום העסק']};
+ const VER='v21.6';
+ const NEWS={'v21.6':['🔀 "חצי-חצי" בתשלום על מלאי: כמה מהקופה וכמה מהכיס','🧮 מחשבון קופה בהגדרות: שטרות ומטבעות עם פלוס ומינוס, בלי שמירה','📈 התראה כשמחיר הקנייה עלה, עם הצעה לעדכן מחיר מכירה','% אחוז רווח ליד מחיר המכירה בחלון המוצר'],'v21.5':['🖼️ אייקון חדש: הלוגו שלם ולא נחתך','📲 "שלח גיבוי" עובד גם מתוך האפליקציה. אם הטלפון מסרב, הקובץ יורד לבד','✨ חלון "מה חדש" וכפתור באודות','🌗 מראה אוטומטי: שחור-זהב מ-19:00 עד 06:00','📊 "שלח דוח חודשי" בסיכום העסק']};
 
  /* ---------- what's new ---------- */
  const m=document.createElement('div');m.id='newsModal';m.className='modal hidden';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
@@ -1922,6 +1923,60 @@ button:active:not(:disabled){transform:scale(.97)}
  window.__monthlyReportText=reportText;
  const cards=document.querySelector('#summary .cards');
  if(cards){const b=document.createElement('button');b.type='button';b.className='primary';b.style.width='100%';b.textContent='📲 שלח דוח חודשי';b.addEventListener('click',openMonthlyReport);cards.after(b)}
+})();
+</script>
+<script>
+// v21.6: split payment, cash calculator, price-rise warning.
+(function(){
+ const g=id=>document.getElementById(id),num=v=>Number(v)||0,r2=v=>Math.round(v*100)/100;
+ /* ---------- split payment ---------- */
+ let lastEdited='till';
+ window.paySplitOpen=function(){const b=window.__payB;if(!b)return;g('paySplit').classList.remove('hidden');g('splitTill').value='';g('splitPocket').value='';g('splitMsg').textContent='סכום הקנייה: '+money(b.total)+'. הקלד סכום באחד השדות, והשני יתמלא לבד.';g('splitTill').focus()};
+ function sync(src){const b=window.__payB;if(!b)return;const tot=num(b.total),a=g(src==='till'?'splitTill':'splitPocket'),o=g(src==='till'?'splitPocket':'splitTill');if(a.value===''){return}const v=num(a.value);o.value=v<=tot?String(r2(tot-v)):'';msg()}
+ function msg(){const b=window.__payB;if(!b)return;const t=num(g('splitTill').value),p=num(g('splitPocket').value),tot=num(b.total),d=r2(tot-t-p);g('splitMsg').textContent=Math.abs(d)<0.005?'✓ מהקופה '+money(t)+' + מהכיס '+money(p)+' = '+money(tot):(d>0?'חסרים עוד '+money(d)+' כדי להגיע ל-'+money(tot):'יותר מדי ב-'+money(-d)+'. סכום הקנייה הוא '+money(tot))}
+ document.addEventListener('input',e=>{if(!e.target)return;if(e.target.id==='splitTill'){lastEdited='till';sync('till')}else if(e.target.id==='splitPocket'){lastEdited='pocket';sync('pocket')}});
+ window.paySplitSave=function(){const b=window.__payB;if(!b)return;const t=r2(num(g('splitTill').value)),p=r2(num(g('splitPocket').value)),tot=r2(num(b.total));
+  if(g('splitTill').value===''||g('splitPocket').value===''||t<0||p<0){alert('נא למלא כמה מהקופה וכמה מהכיס.');return}
+  if(Math.abs(t+p-tot)>0.005){alert('הסכומים לא מסתכמים לסכום הקנייה ('+money(tot)+').\nמהקופה '+money(t)+' + מהכיס '+money(p)+' = '+money(r2(t+p)));return}
+  g('payModal').classList.add('hidden');b.paidFrom='split';b.paidTill=t;b.paidPocket=p;
+  if(t>0){const all=__readCash();all.push({id:'co_'+Date.now()+'_p',date:b.date||dateNow(),time:b.time||'',amount:t,reason:'קניית מלאי מספר '+b.number+' (חלק מהקופה)',business:false,kind:'purchase',purchaseNumber:b.number});__writeCash(all)}
+  window.__payB=null;save();refresh();if(window.__elsToast)__elsToast('נשמר: מהקופה '+money(t)+' + מהכיס '+money(p))};
+
+ /* ---------- cash calculator (nothing is saved) ---------- */
+ const DEN=[200,100,50,20,10,5,2,1,0.5,0.1],cnt={};DEN.forEach(d=>cnt[d]=0);
+ const cm=document.createElement('div');cm.id='cashCalcModal';cm.className='modal hidden set-modal';cm.setAttribute('role','dialog');cm.setAttribute('aria-modal','true');
+ const lbl=d=>d>=1?'₪'+d:(d*100)+' אג׳';
+ cm.innerHTML='<div class="modal-card" style="padding:14px"><div class="navback" style="margin-bottom:6px"><h2>🧮 מחשבון קופה</h2><button class="secondary" type="button" id="ccClose">סגירה</button></div>'+
+  '<div class="calc" id="ccTop" style="margin:0 0 8px;padding:10px 12px;line-height:1.7"></div>'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+DEN.map(d=>'<div class="cc-row" style="display:flex;align-items:center;gap:4px;padding:6px;border:1px solid var(--line);border-radius:12px;background:#fffdf8"><b style="flex:0 0 52px;font-size:15px">'+lbl(d)+'</b><span style="flex:1;display:flex;align-items:center;gap:4px;direction:ltr"><button type="button" class="secondary" data-cc="-" data-d="'+d+'" style="margin:0;min-width:34px;min-height:34px;padding:0">−</button><b data-ccn="'+d+'" style="flex:1;text-align:center;font-size:17px">0</b><button type="button" class="secondary" data-cc="+" data-d="'+d+'" style="margin:0;min-width:34px;min-height:34px;padding:0">+</button></span></div>').join('')+'</div>'+
+  '<button type="button" class="secondary" id="ccReset" style="width:100%;margin-top:8px">↺ איפוס</button><p class="hint" style="margin:6px 0 0;text-align:center">מחשבון בלבד: לא נשמר ולא משנה שום נתון.</p></div>';
+ document.body.appendChild(cm);
+ function total(){return r2(DEN.reduce((a,d)=>a+d*cnt[d],0))}
+ function paint(){const exp=window.__cashNow?r2(num(__cashNow())):0,t=total(),left=r2(exp-t);
+  g('ccTop').innerHTML='בקופה צריך להיות: <b>'+money(exp)+'</b><br>ספרתי: <b>'+money(t)+'</b><br>'+(t===0?'נשאר לספור: <b>'+money(exp)+'</b>':Math.abs(left)<0.005?'<b style="color:#0a7a2f">✅ בדיוק</b>':left>0?'נשאר / חסרים: <b style="color:#b00020">'+money(left)+'</b>':'<b style="color:#8a611b">יש עודף של '+money(-left)+'</b>');
+  DEN.forEach(d=>{const el=cm.querySelector('[data-ccn="'+d+'"]');if(el)el.textContent=cnt[d]})}
+ cm.addEventListener('click',e=>{const b=e.target.closest('button[data-cc]');if(!b)return;const d=Number(b.dataset.d);cnt[d]=Math.max(0,cnt[d]+(b.dataset.cc==='+'?1:-1));paint()});
+ const reset=()=>{DEN.forEach(d=>cnt[d]=0);paint()};
+ g('ccReset').addEventListener('click',reset);
+ g('ccClose').addEventListener('click',()=>{cm.classList.add('hidden');reset()});
+ window.openCashCalc=function(){reset();cm.classList.remove('hidden')};
+ const tiles=document.querySelector('#settings .set-tiles');
+ if(tiles){const b=document.createElement('button');b.type='button';b.className='action';b.setAttribute('onclick','openCashCalc()');b.innerHTML='<span class="ico">🧮</span><span><strong>מחשבון קופה</strong><small>ספירת שטרות ומטבעות, בלי שמירה</small></span>';const about=[...tiles.children].pop();tiles.insertBefore(b,about)}
+
+ /* ---------- price-rise warning when adding stock ---------- */
+ const box=document.createElement('div');box.id='priceRiseBox';box.className='alertbox hidden';box.style.margin='8px 0';
+ const ucr=g('unitCostResult');if(ucr)ucr.after(box);
+ function lastCost(name){const key=String(name||'').trim().toLowerCase();for(let i=purchases.length-1;i>=0;i--){const l=(purchases[i].lines||[]).find(x=>String(x.name||'').trim().toLowerCase()===key);if(l&&num(l.cost)>0)return num(l.cost)}const p=products.find(x=>String(x.name||'').trim().toLowerCase()===key);return p?num(p.cost):0}
+ function check(){if(!box)return;const name=typeof selectedPurchaseProductName!=='undefined'?selectedPurchaseProductName:null;if(!name||g('cost').value===''){box.classList.add('hidden');return}
+  let cur;try{cur=unitCostFromForm()}catch(e){cur=num(g('cost').value)}const prev=lastCost(name);
+  if(!(prev>0)||!(cur>prev+0.004)){box.classList.add('hidden');return}
+  const sell=num(g('sell').value),pct=Math.round((cur-prev)/prev*100),oldP=r2(sell-prev),newP=r2(sell-cur),target=Math.ceil((sell+cur-prev)*10-1e-9)/10;
+  box.innerHTML='⚠️ המחיר עלה מ-<b>'+money(prev)+'</b> ל-<b>'+money(cur)+'</b> ('+pct+'%+).<br>הרווח ליחידה יורד מ-<b>'+money(oldP)+'</b> ל-<b>'+money(newP)+'</b>.'+(sell>0&&target>sell+0.004?'<button type="button" class="secondary" style="width:100%;margin:8px 0 0" id="priceRiseFix">העלה מחיר מכירה ל-'+money(target)+' כדי לשמור על אותו רווח</button>':'');
+  box.classList.remove('hidden');const f=g('priceRiseFix');if(f)f.addEventListener('click',()=>{g('sell').value=target.toFixed(2);g('sell').dataset.manual='1';g('sell').dispatchEvent(new Event('input',{bubbles:true}));check();if(window.__elsToast)__elsToast('נשמר: מחיר המכירה עודכן ל-'+money(target))})}
+ ['cost','qty','sell','costMode'].forEach(id=>{const el=g(id);if(el){el.addEventListener('input',()=>setTimeout(check,0));el.addEventListener('change',()=>setTimeout(check,0))}});
+ const _sp=selectPurchaseProduct;selectPurchaseProduct=function(){const r=_sp.apply(this,arguments);setTimeout(check,0);return r};
+ const _np=newPurchaseProduct;newPurchaseProduct=function(){const r=_np.apply(this,arguments);box.classList.add('hidden');return r};
+ const _cf=clearProductForm;clearProductForm=function(){const r=_cf.apply(this,arguments);box.classList.add('hidden');return r};
 })();
 </script>
 <script>
