@@ -390,7 +390,7 @@ window.__elsGreeting=function(d){d=d||new Date();const h=d.getHours(),day=d.getD
     <label>להזכיר ספירת מלאי אחרי כמה ימים?</label><input type="number" id="setCountDays" min="1" max="30" onchange="saveSettings()">
     <label>להזכיר גיבוי אחרי כמה ימים?</label><input type="number" id="setBackupDays" min="1" max="60" onchange="saveSettings()">
     <label>להתריע שמוצר עומד להיגמר כשנשארו עד כמה יחידות?</label><input type="number" id="setLow" min="0" max="50" onchange="saveSettings()">
-    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21.7</div>
+    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21.8</div>
   </div>
 </section>
 
@@ -1866,8 +1866,8 @@ button:active:not(:disabled){transform:scale(.97)}
 // v21.5: what's new, backup sharing that always works, monthly report.
 (function(){
  const g=id=>document.getElementById(id),num=v=>Number(v)||0;
- const VER='v21.7';
- const NEWS={'v21.7':['📊 מחשבון רווחים בהגדרות: כמה הרווחת מכל מוצר, חיפוש, מיון ו"מה אם?" – בלי לשנות כלום','🏅 מיון "מה הכי משתלם": כמה חזר על כל ₪1 שהשקעת','💰 רווח השבוע מתחת לברכה (אפשר לכבות במראה ורקע)'],'v21.6':['🔀 "חצי-חצי" בתשלום על מלאי: כמה מהקופה וכמה מהכיס','🧮 מחשבון קופה בהגדרות: שטרות ומטבעות עם פלוס ומינוס, בלי שמירה','📈 התראה כשמחיר הקנייה עלה, עם הצעה לעדכן מחיר מכירה','% אחוז רווח ליד מחיר המכירה בחלון המוצר'],'v21.5':['🖼️ אייקון חדש: הלוגו שלם ולא נחתך','📲 "שלח גיבוי" עובד גם מתוך האפליקציה. אם הטלפון מסרב, הקובץ יורד לבד','✨ חלון "מה חדש" וכפתור באודות','🌗 מראה אוטומטי: שחור-זהב מ-19:00 עד 06:00','📊 "שלח דוח חודשי" בסיכום העסק']};
+ const VER='v21.8';
+ const NEWS={'v21.8':['🛒 "שווה לקנות?" בהגדרות: בודקים בחנות אם משתלם לקנות, בלי שמירה','🧺 עגלה לבדיקת כמה מוצרים ביחד, עם סך הכול','↺ איפוס לבדיקה ואיפוס לעגלה, בנפרד'],'v21.7':['📊 מחשבון רווחים בהגדרות: כמה הרווחת מכל מוצר, חיפוש, מיון ו"מה אם?" – בלי לשנות כלום','🏅 מיון "מה הכי משתלם": כמה חזר על כל ₪1 שהשקעת','💰 רווח השבוע מתחת לברכה (אפשר לכבות במראה ורקע)'],'v21.6':['🔀 "חצי-חצי" בתשלום על מלאי: כמה מהקופה וכמה מהכיס','🧮 מחשבון קופה בהגדרות: שטרות ומטבעות עם פלוס ומינוס, בלי שמירה','📈 התראה כשמחיר הקנייה עלה, עם הצעה לעדכן מחיר מכירה','% אחוז רווח ליד מחיר המכירה בחלון המוצר'],'v21.5':['🖼️ אייקון חדש: הלוגו שלם ולא נחתך','📲 "שלח גיבוי" עובד גם מתוך האפליקציה. אם הטלפון מסרב, הקובץ יורד לבד','✨ חלון "מה חדש" וכפתור באודות','🌗 מראה אוטומטי: שחור-זהב מ-19:00 עד 06:00','📊 "שלח דוח חודשי" בסיכום העסק']};
 
  /* ---------- what's new ---------- */
  const m=document.createElement('div');m.id='newsModal';m.className='modal hidden';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
@@ -2051,6 +2051,53 @@ button:active:not(:disabled){transform:scale(.97)}
  window.openProfitCalc=function(){q='';sortBy='profit';list();M.classList.remove('hidden')};
  const tiles=document.querySelector('#settings .set-tiles'),calcTile=tiles&&[...tiles.children].find(b=>/openCashCalc/.test(b.getAttribute('onclick')||''));
  if(tiles){const b=document.createElement('button');b.type='button';b.className='action';b.setAttribute('onclick','openProfitCalc()');b.innerHTML='<span class="ico">📊</span><span><strong>מחשבון רווחים</strong><small>כמה הרווחתי מכל מוצר, בלי שמירה</small></span>';if(calcTile)calcTile.after(b);else tiles.appendChild(b)}
+})();
+</script>
+<script>
+// v21.8: "worth buying?" calculator. Never saves anything.
+(function(){
+ const g=id=>document.getElementById(id),num=v=>Number(v)||0,r2=v=>Math.round(v*100)/100,key=v=>String(v||'').trim().toLowerCase();
+ const css=document.createElement('style');css.textContent='.wb-hero{border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#2a2010,#0f0c08);color:#f3e7c9;margin:10px 0}.wb-hero b{color:#f0cf7f}.wb-big{font-size:24px}.wb-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wb-c{border:1px solid var(--line);border-radius:14px;padding:10px;background:#fffdf8}.wb-c small{display:block;color:#6e6a61;font-size:12px}.wb-c b{font-size:18px}.wb-ok{color:#0a7a2f}.wb-bad{color:#b00020}.wb-cart{border:1px dashed #c99b42;border-radius:14px;padding:10px;margin:10px 0;background:#fffaf0}.wb-line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee3cc;font-size:14px}.wb-line .del{margin:0;padding:4px 8px;font-size:12px}#wbQty,#wbPrice,#wbSell{text-align:center;font-size:20px}html.dark .wb-c{background:#1a1610;border-color:#3d311c;color:#efe6d2}html.dark .wb-c small{color:#b9ad96}html.dark .wb-cart{background:#1d1810;border-color:#6b5426}html.dark .wb-line{border-bottom-color:#2e2618}';document.head.appendChild(css);
+ const M=document.createElement('div');M.id='worthBuyModal';M.className='modal hidden set-modal';M.setAttribute('role','dialog');M.setAttribute('aria-modal','true');
+ M.innerHTML='<div class="modal-card" style="padding:14px"><div class="navback" style="margin-bottom:6px"><h2>🛒 שווה לקנות?</h2><button class="secondary" type="button" id="wbClose">סגירה</button></div>'+
+ '<p class="hint" style="margin:0 0 6px">בודקים מהר אם משתלם. שום דבר לא נשמר ושום דבר לא משתנה.</p>'+
+ '<label>שם מוצר <span class="hint">(לא חובה)</span></label><input id="wbName" list="wbNames" placeholder="אפשר להשאיר ריק" autocomplete="off"><datalist id="wbNames"></datalist><div class="hint" id="wbMatch" style="margin:-4px 0 6px"></div>'+
+ '<div class="row"><div><label>כמה יחידות?</label><input id="wbQty" type="number" min="1" step="1" inputmode="numeric" placeholder="8"></div><div><label>כמה זה עולה? (₪)</label><input id="wbPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="20"></div></div>'+
+ '<div class="seg" style="margin:6px 0"><button type="button" data-wbm="unit" class="sel">ליחידה</button><button type="button" data-wbm="total">לכל הכמות</button></div>'+
+ '<label>בכמה אמכור יחידה? (₪)</label><input id="wbSell" type="number" min="0" step="0.01" inputmode="decimal" placeholder="5">'+
+ '<div id="wbRes"></div><button type="button" class="secondary" id="wbAdd" style="width:100%;margin-top:6px">＋ הוסף לעגלה ובדוק עוד מוצר</button><button type="button" class="secondary" id="wbReset" style="width:100%;margin-top:8px">↺ איפוס הבדיקה</button>'+
+ '<div id="wbCart"></div></div>';
+ document.body.appendChild(M);
+ let mode='unit',cart=[];
+ function lastCost(name){const k=key(name);for(let i=purchases.length-1;i>=0;i--){const l=(purchases[i].lines||[]).find(x=>key(x.name)===k);if(l&&num(l.cost)>0)return num(l.cost)}const p=products.find(x=>key(x.name)===k);return p?num(p.cost):0}
+ function calc(){const qty=Math.floor(num(g('wbQty').value)),price=num(g('wbPrice').value),sell=num(g('wbSell').value);if(!(qty>0)||g('wbPrice').value===''||!(price>=0))return null;const unit=mode==='total'?price/qty:price,tot=unit*qty;return{qty,unit,tot,sell,pu:sell-unit,profit:(sell-unit)*qty,income:sell*qty}}
+ function render(){const name=g('wbName').value.trim(),p=name?products.find(x=>key(x.name)===key(name)):null;
+  g('wbMatch').textContent=p?'✓ קיים במלאי · מחיר קנייה אחרון '+money(r2(lastCost(p.name)))+' · נמכר ב-'+money(p.sell):'';
+  if(p&&g('wbSell').value===''&&g('wbSell').dataset.auto!=='0'){g('wbSell').value=num(p.sell);g('wbSell').dataset.auto='1'}
+  const c=calc(),out=g('wbRes');g('wbAdd').disabled=!c;
+  if(!c){out.innerHTML='';return}
+  let h='';if(c.sell>0){const ok=c.pu>0,back=c.pu>0?Math.min(c.qty,Math.ceil(c.tot/c.sell-1e-9)):null;
+   h+='<div class="wb-hero"><div>'+(ok?'✅ <b>משתלם!</b>':'⚠️ <b>לא משתלם</b>')+' רווח מכל הכמות: <b class="wb-big">'+money(r2(c.profit))+'</b></div><div style="font-size:13px;margin-top:4px">משלם '+money(r2(c.tot))+' · מקבל אם אמכור הכול '+money(r2(c.income))+'</div></div>'+
+   '<div class="wb-g"><div class="wb-c"><small>עלות ליחידה</small><b>'+money(r2(c.unit))+'</b></div><div class="wb-c"><small>רווח ליחידה</small><b class="'+(ok?'wb-ok':'wb-bad')+'">'+money(r2(c.pu))+'</b></div><div class="wb-c"><small>אחוז רווח</small><b>'+Math.round(c.pu/c.sell*100)+'%</b></div><div class="wb-c"><small>החזר השקעה אחרי</small><b>'+(back?back+' יח׳':'—')+'</b><small>מתוך '+c.qty+'</small></div></div>'}
+  else h+='<div class="wb-g" style="margin-top:10px"><div class="wb-c"><small>עלות ליחידה</small><b>'+money(r2(c.unit))+'</b></div><div class="wb-c"><small>סך הכול לתשלום</small><b>'+money(r2(c.tot))+'</b></div></div><p class="hint">כתוב בכמה תמכור, ויופיע הרווח.</p>';
+  if(p){const prev=lastCost(p.name);if(prev>0&&Math.abs(c.unit-prev)>0.004){const d=Math.round((c.unit-prev)/prev*100);h+=d<0?'<div class="alertbox" style="margin:8px 0;background:#eaf7ee;border-color:#9fd3b0;color:#1d5b33">👍 זול ב-'+(-d)+'% מהקנייה הקודמת (שילמת '+money(r2(prev))+' ליחידה)</div>':'<div class="alertbox orange" style="margin:8px 0">⚠️ יקר ב-'+d+'% מהקנייה הקודמת (שילמת '+money(r2(prev))+' ליחידה)</div>'}}
+  out.innerHTML=h}
+ function renderCart(){const el=g('wbCart');if(!cart.length){el.innerHTML='';return}const T=cart.reduce((a,x)=>({tot:a.tot+x.tot,profit:a.profit+x.profit}),{tot:0,profit:0});
+  el.innerHTML='<div class="wb-cart"><b>🧺 בעגלה ('+cart.length+')</b>'+cart.map((x,i)=>'<div class="wb-line"><span>'+esc(x.label)+'</span><span>'+money(r2(x.tot))+(x.sell>0?' · רווח <b class="'+(x.profit>=0?'wb-ok':'wb-bad')+'">'+money(r2(x.profit))+'</b>':'')+' <button type="button" class="del" data-wbdel="'+i+'">✕</button></span></div>').join('')+
+  '<div class="wb-line" style="border:0;font-weight:800"><span>סך הכול</span><span>'+money(r2(T.tot))+' · רווח '+money(r2(T.profit))+'</span></div><button type="button" class="secondary" id="wbCartReset" style="width:100%;margin-top:6px">🗑️ איפוס העגלה</button></div>'}
+ function resetForm(){['wbName','wbQty','wbPrice','wbSell'].forEach(id=>g(id).value='');g('wbSell').dataset.auto='';mode='unit';paintMode();render()}
+ function paintMode(){M.querySelectorAll('[data-wbm]').forEach(b=>b.classList.toggle('sel',b.dataset.wbm===mode))}
+ ['wbName','wbQty','wbPrice','wbSell'].forEach(id=>g(id).addEventListener('input',()=>{if(id==='wbSell')g('wbSell').dataset.auto='0';if(id==='wbName'&&g('wbSell').dataset.auto==='1'){g('wbSell').value='';g('wbSell').dataset.auto=''}render()}));
+ M.addEventListener('click',e=>{const m=e.target.closest('[data-wbm]');if(m){mode=m.dataset.wbm;paintMode();render();return}const d=e.target.closest('[data-wbdel]');if(d){cart.splice(Number(d.dataset.wbdel),1);renderCart();return}if(e.target.id==='wbCartReset'){if(confirm('לאפס את העגלה? כל המוצרים שבדקת יימחקו ממנה.')){cart=[];renderCart()}}});
+ g('wbAdd').addEventListener('click',()=>{const c=calc();if(!c)return;const name=g('wbName').value.trim();cart.push({label:(name||'מוצר '+(cart.length+1))+' × '+c.qty,tot:c.tot,profit:c.sell>0?c.profit:0,sell:c.sell});renderCart();resetForm();g('wbQty').focus()});
+ g('wbReset').addEventListener('click',resetForm);
+ g('wbClose').addEventListener('click',()=>{M.classList.add('hidden');resetForm()});
+ window.openWorthBuy=function(from){g('wbClose').textContent=from==='add'?'← חזרה להוספת מלאי':'סגירה';g('wbNames').innerHTML=products.filter(p=>!p.archived).map(p=>'<option value="'+esc(p.name)+'">').join('');resetForm();renderCart();M.classList.remove('hidden')};
+ const tiles=document.querySelector('#settings .set-tiles'),pc=tiles&&[...tiles.children].find(b=>/openProfitCalc/.test(b.getAttribute('onclick')||''));
+ // elegant shortcut inside "add stock" (both steps); opening it never touches the purchase form
+ css.textContent+='.wb-short{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:10px 14px;border-radius:14px;border:1px solid #d8b56a;background:linear-gradient(135deg,#fffaf0,#f6ead0);color:#5c4515;text-align:right;box-shadow:0 2px 8px #6e531512}.wb-short .ic{font-size:22px}.wb-short b{display:block;font-size:15px}.wb-short small{display:block;font-size:12px;color:#7a6a4a}.wb-short .ar{margin-inline-start:auto;font-size:18px;color:#9b6b1b}html.dark .wb-short{background:linear-gradient(135deg,#1f1a10,#2a2010);border-color:#5a4520;color:#f0d79a}html.dark .wb-short small{color:#c9b88f}';
+ ['add','additems'].forEach(id=>{const nb=document.querySelector('#'+id+' > .navback');if(!nb)return;const b=document.createElement('button');b.type='button';b.className='wb-short';b.innerHTML='<span class="ic">🛒</span><span><b>רק לבדוק? שווה לקנות</b><small>בודקים רווח בלי להוסיף למלאי – הקנייה כאן לא משתנה</small></span><span class="ar">‹</span>';b.addEventListener('click',()=>openWorthBuy('add'));nb.after(b)});
+ if(tiles){const b=document.createElement('button');b.type='button';b.className='action';b.setAttribute('onclick','openWorthBuy()');b.innerHTML='<span class="ico">🛒</span><span><strong>שווה לקנות?</strong><small>בודקים רווח לפני קנייה, בלי שמירה</small></span>';if(pc)pc.after(b);else tiles.appendChild(b)}
 })();
 </script>
 <script>
