@@ -64,7 +64,7 @@ html.els-locked #lockScreen{display:block}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <script>try{var __t=localStorage.getItem('els_theme'),__hr=new Date().getHours();if(__t==='dark'||(__t==='auto'&&(__hr>=19||__hr<6)))document.documentElement.classList.add('dark')}catch(e){}
-try{var __u=JSON.parse(localStorage.getItem('els_ui')||'{}')||{},__h=document.documentElement;if(__u.anim===false)__h.classList.add('no-anim');if(__u.greet===false)__h.classList.add('no-greet');if(__u.text==='big')__h.classList.add('big-text');if(__u.shine==='off')__h.classList.add('shine-off');__h.style.setProperty('--els-shine-dur',({fast:'1.6s',slow:'6.5s'})[__u.shine]||'2.5s')}catch(e){}</script>
+try{var __u=JSON.parse(localStorage.getItem('els_ui')||'{}')||{},__h=document.documentElement;if(__u.anim===false)__h.classList.add('no-anim');if(__u.greet===false)__h.classList.add('no-greet');if(__u.text==='big')__h.classList.add('big-text');if(__u.shine==='off')__h.classList.add('shine-off');if(__u.week===false)__h.classList.add('no-week');__h.style.setProperty('--els-shine-dur',({fast:'1.6s',slow:'6.5s'})[__u.shine]||'2.5s')}catch(e){}</script>
 <style id="v213css">
 /* splash */
 #elsSplash{position:fixed;inset:0;z-index:2147483500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:radial-gradient(circle at 50% 42%,#2a2010 0%,#0c0a07 62%,#050403 100%);transition:opacity .35s ease}
@@ -106,6 +106,10 @@ html.dark .set-explain{background:#221b11;border-color:#4a3a1c;color:#d8ccb2}
 html.dark .opt-row{border-top-color:#3d311c}
 html.dark .seg button{background:#1a1610;border-color:#4a3a1c;color:#f3e7c9}
 html.dark .seg button.sel{background:linear-gradient(135deg,#c99b42,#9b6b1b);color:#fff}
+/* v21.7 */
+.hg-week{margin-top:6px;font-size:14px;font-weight:800;color:#8a611b}
+html.dark .hg-week{color:#f0cf7f}
+html.no-week .hg-week{display:none}
 /* home greeting */
 .home-greet{text-align:center;margin:-4px 56px 14px 56px;padding:10px;border-radius:16px;background:linear-gradient(135deg,#fffaf0,#f6ead0);border:1px solid #e3cf9f;box-shadow:0 3px 10px #6e531514}
 .home-greet .hg-main{font-size:21px;font-weight:900;color:#8a611b}
@@ -189,7 +193,7 @@ window.__elsGreeting=function(d){d=d||new Date();const h=d.getHours(),day=d.getD
 </script>
 <main>
 <section id="home">
-  <div id="homeGreet" class="home-greet"><div class="hg-main"></div><div class="hg-sub"></div></div>
+  <div id="homeGreet" class="home-greet"><div class="hg-main"></div><div class="hg-sub"></div><div class="hg-week" id="hgWeek"></div></div>
   <h1>ניהול המכירה שלי</h1><p class="sub">כל מה שצריך לניהול הקיוסק – פשוט וברור</p><button type="button" class="bell" onclick="openAlerts()" aria-label="התראות">🔔<span id="bellCount" class="bellcount hidden"></span></button>
   <div class="grid">
     <button class="action" onclick="show('add')"><span class="ico">➕</span><strong>הוספת מלאי</strong><small>רישום קנייה חדשה</small></button>
@@ -386,7 +390,7 @@ window.__elsGreeting=function(d){d=d||new Date();const h=d.getHours(),day=d.getD
     <label>להזכיר ספירת מלאי אחרי כמה ימים?</label><input type="number" id="setCountDays" min="1" max="30" onchange="saveSettings()">
     <label>להזכיר גיבוי אחרי כמה ימים?</label><input type="number" id="setBackupDays" min="1" max="60" onchange="saveSettings()">
     <label>להתריע שמוצר עומד להיגמר כשנשארו עד כמה יחידות?</label><input type="number" id="setLow" min="0" max="50" onchange="saveSettings()">
-    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21.6</div>
+    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v21.7</div>
   </div>
 </section>
 
@@ -1862,8 +1866,8 @@ button:active:not(:disabled){transform:scale(.97)}
 // v21.5: what's new, backup sharing that always works, monthly report.
 (function(){
  const g=id=>document.getElementById(id),num=v=>Number(v)||0;
- const VER='v21.6';
- const NEWS={'v21.6':['🔀 "חצי-חצי" בתשלום על מלאי: כמה מהקופה וכמה מהכיס','🧮 מחשבון קופה בהגדרות: שטרות ומטבעות עם פלוס ומינוס, בלי שמירה','📈 התראה כשמחיר הקנייה עלה, עם הצעה לעדכן מחיר מכירה','% אחוז רווח ליד מחיר המכירה בחלון המוצר'],'v21.5':['🖼️ אייקון חדש: הלוגו שלם ולא נחתך','📲 "שלח גיבוי" עובד גם מתוך האפליקציה. אם הטלפון מסרב, הקובץ יורד לבד','✨ חלון "מה חדש" וכפתור באודות','🌗 מראה אוטומטי: שחור-זהב מ-19:00 עד 06:00','📊 "שלח דוח חודשי" בסיכום העסק']};
+ const VER='v21.7';
+ const NEWS={'v21.7':['📊 מחשבון רווחים בהגדרות: כמה הרווחת מכל מוצר, חיפוש, מיון ו"מה אם?" – בלי לשנות כלום','🏅 מיון "מה הכי משתלם": כמה חזר על כל ₪1 שהשקעת','💰 רווח השבוע מתחת לברכה (אפשר לכבות במראה ורקע)'],'v21.6':['🔀 "חצי-חצי" בתשלום על מלאי: כמה מהקופה וכמה מהכיס','🧮 מחשבון קופה בהגדרות: שטרות ומטבעות עם פלוס ומינוס, בלי שמירה','📈 התראה כשמחיר הקנייה עלה, עם הצעה לעדכן מחיר מכירה','% אחוז רווח ליד מחיר המכירה בחלון המוצר'],'v21.5':['🖼️ אייקון חדש: הלוגו שלם ולא נחתך','📲 "שלח גיבוי" עובד גם מתוך האפליקציה. אם הטלפון מסרב, הקובץ יורד לבד','✨ חלון "מה חדש" וכפתור באודות','🌗 מראה אוטומטי: שחור-זהב מ-19:00 עד 06:00','📊 "שלח דוח חודשי" בסיכום העסק']};
 
  /* ---------- what's new ---------- */
  const m=document.createElement('div');m.id='newsModal';m.className='modal hidden';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
@@ -1977,6 +1981,76 @@ button:active:not(:disabled){transform:scale(.97)}
  const _sp=selectPurchaseProduct;selectPurchaseProduct=function(){const r=_sp.apply(this,arguments);setTimeout(check,0);return r};
  const _np=newPurchaseProduct;newPurchaseProduct=function(){const r=_np.apply(this,arguments);box.classList.add('hidden');return r};
  const _cf=clearProductForm;clearProductForm=function(){const r=_cf.apply(this,arguments);box.classList.add('hidden');return r};
+})();
+</script>
+<script>
+// v21.7: profit calculator (read-only) and weekly profit under the greeting.
+(function(){
+ const g=id=>document.getElementById(id),num=v=>Number(v)||0,r2=v=>Math.round(v*100)/100,key=v=>String(v||'').trim().toLowerCase();
+ /* ---------- weekly profit line ---------- */
+ const fmt=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ function weekProfit(){const n=new Date(),st=new Date(n.getFullYear(),n.getMonth(),n.getDate()-n.getDay(),12),from=fmt(st),to=fmt(n),inR=d=>d&&d>=from&&d<=to;let pr=0;
+  stockCounts.forEach(c=>{if(inR(c.date))(c.changes||[]).forEach(ch=>pr+=num(ch.profit))});
+  (typeof friendDiscounts!=='undefined'?friendDiscounts:[]).forEach(f=>{if(inR(f.date))pr+=num(f.profit)});
+  products.forEach(p=>(p.saleLog||[]).forEach(x=>{if(inR(x.d))pr+=num(x.profit)}));
+  (window.bundleSales||[]).forEach(x=>{if(inR(String(x.date||'').slice(0,10)))pr+=num(x.profit)});return r2(pr)}
+ function paintWeek(){const el=g('hgWeek');if(el)el.textContent='השבוע: '+money(weekProfit())+' רווח'}
+ window.__weekProfit=weekProfit;paintWeek();setInterval(paintWeek,60000);
+ const _sh=show;show=function(id){const r=_sh.apply(this,arguments);if(id==='home')paintWeek();return r};
+ const _rf=refresh;refresh=function(){const r=_rf.apply(this,arguments);try{paintWeek()}catch(e){}return r};
+ // on/off switch in "look & background", right under the greeting switch
+ const greetRow=[...document.querySelectorAll('#setModalLook .opt-row')].find(r=>r.querySelector('[data-k="greetOn"]'));
+ if(greetRow){const w=document.createElement('div');w.className='opt-row';w.innerHTML='<b>💰 רווח השבוע מתחת לברכה</b><p class="hint">שורה קטנה בכרטיס הברכה: כמה הרווחת מתחילת השבוע (מיום ראשון).</p><div class="seg"><button type="button" data-wk="on">פועל</button><button type="button" data-wk="off">כבוי</button></div>';greetRow.after(w)}
+ function paintWkBtns(){const on=!document.documentElement.classList.contains('no-week');document.querySelectorAll('[data-wk]').forEach(b=>b.classList.toggle('sel',(b.dataset.wk==='on')===on))}
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wk]');if(!b)return;const on=b.dataset.wk==='on';window.__ui.put('week',on);document.documentElement.classList.toggle('no-week',!on);paintWkBtns();if(window.__elsToast)__elsToast('נשמר')});
+ const _os=window.__openSet;window.__openSet=function(k){_os.apply(this,arguments);paintWkBtns()};
+
+ /* ---------- profit calculator: reads only, never writes ---------- */
+ function stats(p){const k=key(p.name);let bq=0,bc=0;purchases.forEach(b=>(b.lines||[]).forEach(l=>{if(key(l.name)===k){bq+=num(l.qty);bc+=l.totalCost!=null?num(l.totalCost):num(l.cost)*num(l.qty)}}));
+  let tc=0;expenses.forEach(e=>{if(e.category==='personal'&&key(e.product||String(e.name||'').replace(/^.*—\s*/,''))===k)tc+=num(e.amount)});
+  const qty=num(p.qty),sell=num(p.sell),cost=num(p.cost),rev=num(p.soldRevenue),real=num(p.realized);
+  const shelfAt=sl=>p.promoEnabled&&typeof promoRevenue==='function'?promoRevenue(Object.assign({},p,{sell:sl}),qty):qty*sl;
+  const shelf=shelfAt(sell);
+  return{p,bq,bc,sold:num(p.sold),rev,real,taken:num(p.taken),tc,qty,sell,cost,shelf,future:shelf-qty*cost,shelfAt,back:Math.max(0,bc-rev),ret:bc>0?rev/bc:null}}
+ const pct=(s,c)=>s>0?Math.round((s-c)/s*100):0;
+ const M=document.createElement('div');M.id='profitCalcModal';M.className='modal hidden set-modal';M.setAttribute('role','dialog');M.setAttribute('aria-modal','true');
+ M.innerHTML='<div class="modal-card" style="padding:14px"><div class="navback" style="margin-bottom:6px"><h2>📊 מחשבון רווחים</h2><button class="secondary" type="button" id="pcClose">סגירה</button></div><div id="pcBody"></div><p class="hint" style="text-align:center;margin:8px 0 0">מחשבון בלבד: קורא את הנתונים ולא משנה שום דבר.</p></div>';
+ document.body.appendChild(M);
+ const css=document.createElement('style');css.textContent='.pa-hero{border-radius:16px;padding:14px;background:linear-gradient(135deg,#2a2010,#0f0c08);color:#f3e7c9;margin:10px 0}.pa-hero b.big{color:#f0cf7f;font-size:26px}.pa-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pa-c{border:1px solid var(--line);border-radius:14px;padding:10px;background:#fffdf8}.pa-c small{display:block;color:#6e6a61;font-size:12px}.pa-c b{font-size:18px}.pa-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:1px solid var(--line);border-radius:14px;background:#fffdf8;margin:7px 0;text-align:right;color:inherit}.pa-row img{width:40px;height:40px;object-fit:cover;border-radius:9px}.pa-bar{height:8px;border-radius:9px;background:#efe5cf;overflow:hidden;margin-top:6px}.pa-bar i{display:block;height:100%;background:linear-gradient(90deg,#c99b42,#9b6b1b)}.pa-note{background:#f8f1e3;border:1px solid #e5d3ac;border-radius:12px;padding:10px;font-size:13px;line-height:1.6;margin:10px 0}html.dark .pa-c,html.dark .pa-row{background:#1a1610;border-color:#3d311c;color:#efe6d2}html.dark .pa-c small{color:#b9ad96}html.dark .pa-note{background:#221b11;border-color:#4a3a1c;color:#d8ccb2}html.dark .pa-bar{background:#2a2213}';document.head.appendChild(css);
+ let sortBy='profit',q='',cur=null,trial=null;
+ const img=(p,s)=>p.photo?'<img src="'+p.photo+'" alt=""'+(s?' style="width:'+s+'px;height:'+s+'px"':'')+'>':'';
+ function list(){cur=null;trial=null;const all=products.filter(p=>!p.archived).map(stats);const T=all.reduce((a,x)=>({bc:a.bc+x.bc,rev:a.rev+x.rev,real:a.real+x.real,fut:a.fut+x.future}),{bc:0,rev:0,real:0,fut:0});
+  let rows=all.filter(x=>!q||(typeof fuzzyMatch==='function'?fuzzyMatch(x.p.name,q):key(x.p.name).includes(key(q))));
+  if(sortBy==='profit')rows.sort((a,b)=>(b.real+b.future)-(a.real+a.future));else rows.sort((a,b)=>(b.ret??-1)-(a.ret??-1));
+  const max=Math.max(1,...rows.map(x=>sortBy==='profit'?x.real+x.future:(x.ret||0)));
+  g('pcBody').innerHTML='<div class="searchbar"><span>🔍</span><input id="pcSearch" type="search" placeholder="חפש מוצר... למשל מיקס" value="'+esc(q)+'"></div>'+
+  '<div class="pa-hero"><small>כל העסק</small><div>הרווחתי עד עכשיו: <b class="big">'+money(r2(T.real))+'</b></div><div style="font-size:13px;margin-top:4px">שילמתי על מלאי '+money(r2(T.bc))+' · נכנס ממכירות '+money(r2(T.rev))+'<br>אם אמכור את כל מה שעל המדף: עוד <b style="color:#f0cf7f">'+money(r2(T.fut))+'</b> רווח</div></div>'+
+  '<div class="seg" style="margin-bottom:4px"><button type="button" data-ps="profit" class="'+(sortBy==='profit'?'sel':'')+'">💰 לפי רווח</button><button type="button" data-ps="ret" class="'+(sortBy==='ret'?'sel':'')+'">🏅 מה הכי משתלם</button></div>'+
+  '<p class="hint" style="margin:6px 0">'+(sortBy==='profit'?'מסודר לפי רווח: מה שהרווחתי + מה שצפוי מהמדף.':'מסודר לפי משתלמות: כמה כסף חזר על כל ₪1 ששילמתי על המוצר.')+'</p>'+
+  (rows.length?rows.map(x=>{const v=sortBy==='profit'?x.real+x.future:(x.ret||0);return '<button type="button" class="pa-row" data-pp="'+esc(x.p.name)+'">'+img(x.p)+'<div style="flex:1"><b>'+esc(x.p.name)+'</b><div class="hint" style="margin:0">'+(sortBy==='profit'?'הרווחתי '+money(r2(x.real))+' · צפוי עוד '+money(r2(x.future)):(x.ret==null?'אין קנייה רשומה':'על כל ₪1 חזרו '+money(r2(x.ret))))+'</div><div class="pa-bar"><i style="width:'+Math.max(2,Math.round(v/max*100))+'%"></i></div></div><span style="font-size:20px">‹</span></button>'}).join(''):'<div class="empty">לא נמצא מוצר.</div>');
+  const si=g('pcSearch');si.addEventListener('input',()=>{q=si.value;const pos=si.selectionStart;list();const n=g('pcSearch');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}})}
+ function one(name){const p=products.find(x=>key(x.name)===key(name));if(!p)return list();const a=stats(p);cur=p.name;trial=null;const pc=a.bc>0?Math.min(100,Math.round(a.rev/a.bc*100)):0;
+  g('pcBody').innerHTML='<button type="button" class="secondary" id="pcBack" style="margin:0 0 8px">→ חזרה לכל המוצרים</button><div class="pa-row" style="background:transparent;border:0;padding:0 0 8px">'+img(p,56)+'<div><h3 style="margin:0">'+esc(p.name)+'</h3><span class="hint">מחיר קנייה '+money(r2(a.cost))+' · מכירה '+money(a.sell)+' · רווח '+pct(a.sell,a.cost)+'%</span></div></div>'+
+  '<div class="pa-g"><div class="pa-c"><small>🧾 קניתי</small><b>'+a.bq+' יח׳</b><small>שילמתי '+money(r2(a.bc))+'</small></div><div class="pa-c"><small>💰 מכרתי</small><b>'+a.sold+' יח׳</b><small>נכנס '+money(r2(a.rev))+'</small></div>'+
+  '<div class="pa-c"><small>📈 הרווחתי</small><b style="color:#0a7a2f">'+money(r2(a.real))+'</b><small>מהמכירות עד עכשיו</small></div><div class="pa-c"><small>🙋 לקחתי לעצמי</small><b>'+a.taken+' יח׳</b><small>שווה '+money(r2(a.tc))+' בעלות</small></div>'+
+  '<div class="pa-c"><small>📦 נשאר על המדף</small><b>'+a.qty+' יח׳</b><small>שווה '+money(r2(a.shelf))+' במכירה</small></div><div class="pa-c"><small>🔮 אם אמכור הכול</small><b style="color:#8a611b">+'+money(r2(a.future))+'</b><small>רווח נוסף</small></div></div>'+
+  '<div class="pa-note"><b>החזר השקעה:</b> '+(a.bc>0?'נכנס '+money(r2(a.rev))+' מתוך '+money(r2(a.bc))+' ששילמתי ('+pc+'%)<div class="pa-bar"><i style="width:'+pc+'%"></i></div>'+(a.back>0?(a.sell>0?'צריך למכור עוד <b>'+Math.ceil(a.back/a.sell-1e-9)+' יח׳</b> כדי להחזיר את מה ששילמתי. כל יחידה אחרי זה – רווח נקי.':''):'✅ ההשקעה כבר חזרה. כל מה שנמכר מעכשיו הוא רווח.'+(a.ret?' על כל ₪1 ששילמתי חזרו '+money(r2(a.ret))+'.':'')):'אין קנייה רשומה למוצר הזה.')+'</div>'+
+  '<button type="button" class="primary" style="width:100%" id="pcWhat">🔮 מה אם? לנסות מחיר אחר</button>';
+  g('pcBack').addEventListener('click',list);g('pcWhat').addEventListener('click',()=>what(p.name,a.sell))}
+ function what(name,price){const p=products.find(x=>key(x.name)===key(name));if(!p)return list();const a=stats(p);trial=r2(Math.max(0,price));const fut=a.shelfAt(trial)-a.qty*a.cost,d=r2(fut-a.future);
+  g('pcBody').innerHTML='<button type="button" class="secondary" id="pcBack2" style="margin:0 0 8px">→ חזרה ל'+esc(p.name)+'</button><h3 style="margin:0 0 4px">🔮 מה אם – '+esc(p.name)+'</h3><p class="hint">רק ניסוי. שום מחיר לא משתנה באפליקציה.</p>'+
+  '<label>מחיר מכירה לניסוי (₪)</label><div style="display:flex;gap:8px;align-items:center;direction:ltr"><button type="button" class="secondary" id="pcMinus" style="margin:0;min-width:48px;font-size:22px">−</button><input id="pcPrice" type="number" step="0.1" min="0" inputmode="decimal" value="'+trial.toFixed(2)+'" style="text-align:center;font-size:20px;margin:0"><button type="button" class="secondary" id="pcPlus" style="margin:0;min-width:48px;font-size:22px">+</button></div>'+
+  '<button type="button" class="secondary" id="pcReset" style="width:100%;margin-top:8px">↺ איפוס – חזרה למחיר האמיתי ('+money(a.sell)+')</button>'+
+  '<div class="pa-g" style="margin-top:10px"><div class="pa-c"><small>היום</small><b>'+money(a.sell)+'</b><small>רווח ליחידה '+money(r2(a.sell-a.cost))+' · '+pct(a.sell,a.cost)+'%</small></div><div class="pa-c" style="border-color:#c99b42"><small>בניסוי</small><b>'+money(trial)+'</b><small>רווח ליחידה '+money(r2(trial-a.cost))+' · '+pct(trial,a.cost)+'%</small></div></div>'+
+  '<div class="pa-note">על '+a.qty+' היחידות שנשארו על המדף:<br>היום: רווח צפוי <b>'+money(r2(a.future))+'</b><br>בניסוי: רווח צפוי <b>'+money(r2(fut))+'</b> <b style="color:'+(d>=0?'#0a7a2f':'#b00020')+'">('+(d>=0?'+':'')+money(d)+')</b>'+(p.promoEnabled?'<br><small>המבצע ('+num(p.promoQty)+' ב־'+money(p.promoPrice)+') נשאר כמו שהוא בחישוב.</small>':'')+'</div>'+
+  '<p class="hint" style="text-align:center">כדי לשנות מחיר באמת: נכנסים למוצר ← עריכת פרטי המוצר.</p>';
+  g('pcBack2').addEventListener('click',()=>one(p.name));g('pcMinus').addEventListener('click',()=>what(p.name,trial-0.1));g('pcPlus').addEventListener('click',()=>what(p.name,trial+0.1));g('pcReset').addEventListener('click',()=>what(p.name,a.sell));
+  g('pcPrice').addEventListener('change',e=>{const v=Number(e.target.value);if(Number.isFinite(v)&&v>=0)what(p.name,v)})}
+ M.addEventListener('click',e=>{const b=e.target.closest('button[data-ps]');if(b){sortBy=b.dataset.ps;list();return}const r=e.target.closest('button[data-pp]');if(r)one(r.dataset.pp)});
+ g('pcClose').addEventListener('click',()=>{M.classList.add('hidden');cur=null;trial=null;q=''});
+ window.openProfitCalc=function(){q='';sortBy='profit';list();M.classList.remove('hidden')};
+ const tiles=document.querySelector('#settings .set-tiles'),calcTile=tiles&&[...tiles.children].find(b=>/openCashCalc/.test(b.getAttribute('onclick')||''));
+ if(tiles){const b=document.createElement('button');b.type='button';b.className='action';b.setAttribute('onclick','openProfitCalc()');b.innerHTML='<span class="ico">📊</span><span><strong>מחשבון רווחים</strong><small>כמה הרווחתי מכל מוצר, בלי שמירה</small></span>';if(calcTile)calcTile.after(b);else tiles.appendChild(b)}
 })();
 </script>
 <script>
