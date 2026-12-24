@@ -390,7 +390,7 @@ window.__elsGreeting=function(d){d=d||new Date();const h=d.getHours(),day=d.getD
     <label>להזכיר ספירת מלאי אחרי כמה ימים?</label><input type="number" id="setCountDays" min="1" max="30" onchange="saveSettings()">
     <label>להזכיר גיבוי אחרי כמה ימים?</label><input type="number" id="setBackupDays" min="1" max="60" onchange="saveSettings()">
     <label>להתריע שמוצר עומד להיגמר כשנשארו עד כמה יחידות?</label><input type="number" id="setLow" min="0" max="50" onchange="saveSettings()">
-    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v22.1</div>
+    <small class="hint">ההגדרות נשמרות במכשיר הזה ולא נמחקות בעדכון.</small><div class="calc" style="margin-top:12px"><b>גרסת האפליקציה:</b> v22.2</div>
   </div>
 </section>
 
@@ -1867,8 +1867,8 @@ button:active:not(:disabled){transform:scale(.97)}
 // v21.5: what's new, backup sharing that always works, monthly report.
 (function(){
  const g=id=>document.getElementById(id),num=v=>Number(v)||0;
- const VER='v22.1';
- const NEWS={'v22.1':['⏳ בשלט: "המבצע בתוקף עד" עם יום ותאריך עברי – עם סימון להציג או לא','📝 אותיות קטנות בשלט (עד גמר המלאי, ט.ל.ח…) + משפטים מצחיקים בכפתורי +/−','👀 בעורך השלט התצוגה נשארת למעלה כל הזמן, גם כשגוללים','✂️ עריכת תמונה (הגדלה, הזזה, סיבוב) בשלט – ובחלון המוצר גם לתמונה שכבר קיימת','👁️ תצוגה מקדימה במסך מלא עם הגדלה','🏷️ כותרות מוכנות (סוף שנה, אמצע שבוע, החודש…) בשורה שנפתחת'],'v22.0':['🏷️ מבצע חדש: מוצר אחד במחיר מבצע (למשל חמצוצים ב-₪1.5 או 2 ב-₪5) – בסגירה המחיר חוזר לבד','🔥 במבצע זוג אפשר לבחור כמה מוצרים גם ב"מה מקבלים" (למשל: קונים צ׳יפס, מקבלים פסק זמן או כיף כיף)','➕ "מבצע חדש" שואל קודם איזה סוג מבצע','🪧 שלט A4 גם למבצע על מוצר אחד – עם תמונה גדולה, ותיקון כדי שהטקסט לא ייצא מהשלט'],'v21.9':['🏷️ מבצעים חדשים: "קונים X ומקבלים Y בהנחה" – נספר לבד בספירת מלאי','▶️ פתיחה, ❄️ הקפאה, ⏹️ סגירה, ספירת ימים, סיכום והיסטוריה לכל מבצע','✂️ פיצול מוצר בחלון המוצר – ו"מחיקה והחזרה" למוצר המקורי','🪧 שלט מבצע בגודל A4 – עורך עם צבעים, טקסטים ותמונות, שמירה או שליחה','✏️ שינוי שם למבצע','⏰ תאריך סגירה מתוכנן + תזכורת לסגור או להאריך','🔥 ריבוע קטן "מבצע פתוח" במסך הבית (מול הפעמון) עם ספירת ימים – לפי סימון בכל מבצע','🗑️ הוסרו "יצירת מבצע" ו"מכירת מבצע" הישנים'],'v21.8':['🛒 "שווה לקנות?" בהגדרות: בודקים בחנות אם משתלם לקנות, בלי שמירה','🧺 עגלה לבדיקת כמה מוצרים ביחד, עם סך הכול','↺ איפוס לבדיקה ואיפוס לעגלה, בנפרד'],'v21.7':['📊 מחשבון רווחים בהגדרות: כמה הרווחת מכל מוצר, חיפוש, מיון ו"מה אם?" – בלי לשנות כלום','🏅 מיון "מה הכי משתלם": כמה חזר על כל ₪1 שהשקעת','💰 רווח השבוע מתחת לברכה (אפשר לכבות במראה ורקע)'],'v21.6':['🔀 "חצי-חצי" בתשלום על מלאי: כמה מהקופה וכמה מהכיס','🧮 מחשבון קופה בהגדרות: שטרות ומטבעות עם פלוס ומינוס, בלי שמירה','📈 התראה כשמחיר הקנייה עלה, עם הצעה לעדכן מחיר מכירה','% אחוז רווח ליד מחיר המכירה בחלון המוצר'],'v21.5':['🖼️ אייקון חדש: הלוגו שלם ולא נחתך','📲 "שלח גיבוי" עובד גם מתוך האפליקציה. אם הטלפון מסרב, הקובץ יורד לבד','✨ חלון "מה חדש" וכפתור באודות','🌗 מראה אוטומטי: שחור-זהב מ-19:00 עד 06:00','📊 "שלח דוח חודשי" בסיכום העסק']};
+ const VER='v22.2';
+ const NEWS={'v22.2':['🔥 בספירת מלאי: בדיקת מבצעים לפני שמירה – "כמה נמכרו במבצע?" עם − ו-+, למשל כשאוראו נמכר לבד במחיר מלא','✏️ כותרת ואותיות קטנות בשלט – אפשר לכתוב מה שבא לך'],'v22.1':['⏳ בשלט: "המבצע בתוקף עד" עם יום ותאריך עברי – עם סימון להציג או לא','📝 אותיות קטנות בשלט (עד גמר המלאי, ט.ל.ח…) + משפטים מצחיקים בכפתורי +/−','👀 בעורך השלט התצוגה נשארת למעלה כל הזמן, גם כשגוללים','✂️ עריכת תמונה (הגדלה, הזזה, סיבוב) בשלט – ובחלון המוצר גם לתמונה שכבר קיימת','👁️ תצוגה מקדימה במסך מלא עם הגדלה','🏷️ כותרות מוכנות (סוף שנה, אמצע שבוע, החודש…) בשורה שנפתחת'],'v22.0':['🏷️ מבצע חדש: מוצר אחד במחיר מבצע (למשל חמצוצים ב-₪1.5 או 2 ב-₪5) – בסגירה המחיר חוזר לבד','🔥 במבצע זוג אפשר לבחור כמה מוצרים גם ב"מה מקבלים" (למשל: קונים צ׳יפס, מקבלים פסק זמן או כיף כיף)','➕ "מבצע חדש" שואל קודם איזה סוג מבצע','🪧 שלט A4 גם למבצע על מוצר אחד – עם תמונה גדולה, ותיקון כדי שהטקסט לא ייצא מהשלט'],'v21.9':['🏷️ מבצעים חדשים: "קונים X ומקבלים Y בהנחה" – נספר לבד בספירת מלאי','▶️ פתיחה, ❄️ הקפאה, ⏹️ סגירה, ספירת ימים, סיכום והיסטוריה לכל מבצע','✂️ פיצול מוצר בחלון המוצר – ו"מחיקה והחזרה" למוצר המקורי','🪧 שלט מבצע בגודל A4 – עורך עם צבעים, טקסטים ותמונות, שמירה או שליחה','✏️ שינוי שם למבצע','⏰ תאריך סגירה מתוכנן + תזכורת לסגור או להאריך','🔥 ריבוע קטן "מבצע פתוח" במסך הבית (מול הפעמון) עם ספירת ימים – לפי סימון בכל מבצע','🗑️ הוסרו "יצירת מבצע" ו"מכירת מבצע" הישנים'],'v21.8':['🛒 "שווה לקנות?" בהגדרות: בודקים בחנות אם משתלם לקנות, בלי שמירה','🧺 עגלה לבדיקת כמה מוצרים ביחד, עם סך הכול','↺ איפוס לבדיקה ואיפוס לעגלה, בנפרד'],'v21.7':['📊 מחשבון רווחים בהגדרות: כמה הרווחת מכל מוצר, חיפוש, מיון ו"מה אם?" – בלי לשנות כלום','🏅 מיון "מה הכי משתלם": כמה חזר על כל ₪1 שהשקעת','💰 רווח השבוע מתחת לברכה (אפשר לכבות במראה ורקע)'],'v21.6':['🔀 "חצי-חצי" בתשלום על מלאי: כמה מהקופה וכמה מהכיס','🧮 מחשבון קופה בהגדרות: שטרות ומטבעות עם פלוס ומינוס, בלי שמירה','📈 התראה כשמחיר הקנייה עלה, עם הצעה לעדכן מחיר מכירה','% אחוז רווח ליד מחיר המכירה בחלון המוצר'],'v21.5':['🖼️ אייקון חדש: הלוגו שלם ולא נחתך','📲 "שלח גיבוי" עובד גם מתוך האפליקציה. אם הטלפון מסרב, הקובץ יורד לבד','✨ חלון "מה חדש" וכפתור באודות','🌗 מראה אוטומטי: שחור-זהב מ-19:00 עד 06:00','📊 "שלח דוח חודשי" בסיכום העסק']};
 
  /* ---------- what's new ---------- */
  const m=document.createElement('div');m.id='newsModal';m.className='modal hidden';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
@@ -2128,7 +2128,7 @@ button:active:not(:disabled){transform:scale(.97)}
   if(isS(pr)){const p=prod(pr.item);if(!p)continue;const m=missingOf(p.name);if(!(m>0))continue;const k=Math.max(1,Math.floor(num(pr.qty)||1)),grp=Math.floor(m/k),rest=m-grp*k,rev=r2(grp*num(pr.price)+rest*num(p.sell));
    out.push({single:true,promoId:pr.id,promoName:pr.name,price:num(pr.price),pairs:m,getName:p.name,getSell:num(p.sell),getCost:num(p.cost),getRev:rev,discount:r2((typeof promoRevenue==='function'?promoRevenue(p,m):m*num(p.sell))-rev),buy:[],line:m+' יח׳ במבצע'+(k>1?' ('+grp+' × '+k+' ב-'+money(pr.price)+(rest?' + '+rest+' במחיר רגיל':'')+')':' × '+money(pr.price))});continue}
   const pool={};pr.buy.forEach(n=>{pool[key(n)]=missingOf(n)});
-  for(const gn of gets(pr)){const gp=prod(gn);if(!gp)continue;const gm=missingOf(gn);if(!(gm>0))continue;let left=gm;const buy=[];
+  for(const gn of gets(pr)){const gp=prod(gn);if(!gp)continue;const gm=missingOf(gn);if(!(gm>0))continue;let left=gm;const ov=(window.__ppOv&&!window.__ppNoOv)?window.__ppOv[pr.id+'|'+gn]:undefined;if(ov!=null)left=Math.min(gm,Math.max(0,Math.floor(ov)));const buy=[];
    for(const n of pr.buy){if(!(left>0))break;const bp=prod(n);if(!bp)continue;const bm=pool[key(n)]||0;if(!(bm>0))continue;const k=Math.min(bm,left);left-=k;pool[key(n)]=bm-k;buy.push({name:bp.name,pairs:k,sell:num(bp.sell),cost:num(bp.cost)})}
    const pairs=buy.reduce((a,x)=>a+x.pairs,0);if(!pairs)continue;
    const getRev=buy.reduce((a,x)=>a+x.pairs*Math.max(0,num(pr.price)-x.sell),0);
@@ -2141,6 +2141,9 @@ button:active:not(:disabled){transform:scale(.97)}
   return info.map(x=>({promoId:x.promoId,promoName:x.promoName,line:x.line,...(x.single?{single:true}:{}),price:x.price,pairs:x.pairs,revenue:x.revenue,profit:x.profit,discount:x.discount,getName:x.getName,getProfit:r2(x.getRev-x.pairs*x.getCost),buy:x.buy.map(b=>({name:b.name,pairs:b.pairs,profit:r2(b.pairs*(b.sell-b.cost))}))}))};
  window.__pairPromoPreview=function(){const miss=n=>{const i=products.findIndex(p=>key(p.name)===key(n));if(i<0)return 0;const inp=g('count_'+i);if(!inp||inp.value==='')return 0;const a=Number(inp.value),cur=num(products[i].qty);return Number.isInteger(a)&&a<cur?cur-a:0};
   const info=allocate(miss);let reduce=0;info.forEach(x=>{reduce+=x.discount});return{items:info,reduce:r2(reduce)}};
+ window.__ppCountMiss=n=>{const i=products.findIndex(p=>key(p.name)===key(n));if(i<0)return 0;const inp=g('count_'+i);if(!inp||inp.value==='')return 0;const a=Number(inp.value),cur=num(products[i].qty);return Number.isInteger(a)&&a<cur?cur-a:0};
+ window.__ppAutoPairs=()=>{window.__ppNoOv=true;try{return allocate(window.__ppCountMiss).filter(x=>!x.single)}finally{window.__ppNoOv=false}};
+ window.__ppGets=gets;
 
  /* ---------- stats per promotion, always from the saved counts ---------- */
  function stats(pr){const st={pairs:0,revenue:0,profit:0,discount:0,per:{}};const add=(n,u,p,d)=>{const o=st.per[n]||(st.per[n]={units:0,profit:0,discount:0});o.units+=u;o.profit+=p;o.discount+=d};
@@ -2444,6 +2447,36 @@ button:active:not(:disabled){transform:scale(.97)}
  g('sqGo').addEventListener('click',async()=>{const pr=__pairPromos().find(x=>x.id===sqId);if(!pr)return;const bp=prod(isS(pr)?pr.item:pr.buy[0]),gp=isS(pr)?null:prod(gets(pr)[0]);const miss=[];if(bp&&!(cur.buyPhoto||bp.photo))miss.push(bp.name);if(gp&&!(cur.getPhoto||gp.photo))miss.push(gp.name);
   if(miss.length){alert('כדי ליצור שלט צריך תמונה לכל מוצר במבצע.\n\nחסרה תמונה ל: '+miss.join(', ')+'\n\nאפשר לבחור תמונה כאן למטה ("🖼️ תמונות לשלט") או בחלון המוצר.');return}
   const t=Object.assign({},cur);__ppSavePromo(sqId,p=>{p.signText=t});let cv;try{cv=await drawSign(pr,t)}catch(e){alert('לא הצלחתי ליצור שלט: '+e.message);return}SQ.classList.add('hidden');openSignImage(pr,cv)});
+})();
+</script>
+<script>
+// v22.2: during a stock count, ask how many of the discounted items really went in a pair.
+(function(){
+ const g=id=>document.getElementById(id),esc2=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ window.__ppOv={};
+ const css=document.createElement('style');css.textContent='#ppCountBox{margin-top:14px;border:2px solid #c99b42;background:#fffaf0}#ppCountBox .pcb{margin-top:8px;padding:10px;border:1px solid #e3cf9e;border-radius:12px;background:#fff}#ppCountBox .pcb-step{display:flex;gap:8px;align-items:center;direction:ltr;justify-content:center;margin-top:6px}#ppCountBox .pcb-step button{margin:0;min-width:50px;min-height:46px;font-size:22px;width:auto}#ppCountBox .pcb-step input{width:90px;text-align:center;font-size:22px;margin:0;font-weight:800}';document.head.appendChild(css);
+ function render(){const sum=g('stockCountRevenueSummary');if(!sum)return;let box=g('ppCountBox');
+  const auto=window.__ppAutoPairs?__ppAutoPairs():[];const promos=window.__pairPromos?__pairPromos():[];
+  const singles=promos.filter(p=>p.status==='open'&&p.kind==='single').map(p=>({p,m:__ppCountMiss(p.item)})).filter(x=>x.m>0);
+  if(!auto.length&&!singles.length){if(box)box.remove();return}
+  if(!box){box=document.createElement('div');box.id='ppCountBox';box.className='calc';sum.parentNode.insertBefore(box,sum)}
+  let h='<b style="font-size:16px">🔥 מבצעים פתוחים – בדיקה לפני שמירה</b>';
+  auto.forEach(x=>{const k=x.promoId+'|'+x.getName,pr=promos.find(p=>p.id===x.promoId);const max=x.pairs;let v=__ppOv[k];if(v==null||v>max)v=max;if(v<0)v=0;
+   const buyNames=pr?pr.buy:[];const buySold=buyNames.reduce((a,n)=>a+__ppCountMiss(n),0),getSold=__ppCountMiss(x.getName);
+   const getAlone=getSold-v,buyAlone=buySold-v;const sell=n=>{const p=products.find(q=>q.name===n);return p?Number(p.sell)||0:0};
+   h+='<div class="pcb"><b>'+esc2(x.promoName)+'</b><div class="hint" style="margin:4px 0">לפי הספירה: נמכרו <b>'+buySold+'</b> '+esc2(buyNames.join(' / '))+' ו-<b>'+getSold+'</b> '+esc2(x.getName)+'</div>'+
+    '<div style="font-weight:700;margin:8px 0 2px">כמה מתוך '+getSold+' '+esc2(x.getName)+' נמכרו במבצע (ביחד עם '+esc2(buyNames.join(' / '))+')?</div>'+
+    '<div class="pcb-step"><button type="button" class="secondary" data-k="'+esc2(k)+'" data-d="-1" aria-label="פחות">−</button><input type="number" inputmode="numeric" min="0" max="'+max+'" value="'+v+'" data-k="'+esc2(k)+'" data-max="'+max+'"><button type="button" class="secondary" data-k="'+esc2(k)+'" data-d="1" aria-label="יותר">+</button></div>'+
+    '<div class="hint" style="text-align:center;margin-top:4px">מתמלא לבד במקסימום ('+max+'). אם '+esc2(x.getName)+' נמכר לבד במחיר מלא – מורידים.</div>'+
+    '<div style="margin-top:8px;line-height:1.7">🔥 '+v+' זוגות × '+money(x.price)+' = <b>'+money(v*x.price)+'</b>'+(getAlone>0?'<br>• '+getAlone+' '+esc2(x.getName)+' לבד × '+money(sell(x.getName))+' = <b>'+money(getAlone*sell(x.getName))+'</b>':'')+(buyAlone>0?'<br>• '+buyAlone+' '+esc2(buyNames.join(' / '))+' לבד, במחיר רגיל':'')+'</div></div>'});
+  singles.forEach(({p,m})=>{h+='<div class="pcb"><b>🏷️ '+esc2(p.name)+'</b><div class="hint" style="margin:4px 0">נמכרו '+m+' '+esc2(p.item)+' – כולם במבצע. במבצע של מוצר אחד אין שאלה.</div></div>'});
+  box.innerHTML=h}
+ const setV=(k,v,max)=>{v=Math.max(0,Math.min(max,Math.floor(Number(v)||0)));__ppOv[k]=v;updateStockCountRevenueSummary()};
+ document.addEventListener('click',e=>{const b=e.target.closest('#ppCountBox [data-d]');if(!b)return;const inp=b.parentNode.querySelector('input');setV(b.dataset.k,Number(inp.value)+Number(b.dataset.d),Number(inp.dataset.max))});
+ document.addEventListener('change',e=>{const i=e.target.closest('#ppCountBox input');if(i)setV(i.dataset.k,i.value,Number(i.dataset.max))});
+ const _u=updateStockCountRevenueSummary;updateStockCountRevenueSummary=function(){const r=_u.apply(this,arguments);try{render()}catch(e){}return r};
+ const _b=beginStockCount;beginStockCount=function(){window.__ppOv={};const box=g('ppCountBox');if(box)box.remove();return _b.apply(this,arguments)};
+ const _c=confirmStockCount;confirmStockCount=function(){const n=stockCounts.length;const r=_c.apply(this,arguments);if(stockCounts.length>n){window.__ppOv={};const box=g('ppCountBox');if(box)box.remove()}return r};
 })();
 </script>
 <script>
